@@ -1,0 +1,44 @@
+name = "lean_models"
+version = "0.1.0"
+defaultTargets = ["Cwf", "Accessibility", "FilterQuotient", "Realizability", "Sheaf", "Constructible", "Constructive", "SheafModel", "EndTheorems"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Categories with families and the type formers over them.
+[[lean_lib]]
+name = "Cwf"
+
+# Lean's predicate `Acc` in a model with inductive families.
+[[lean_lib]]
+name = "Accessibility"
+
+# The quotient of a family of models by a filter on its index set.
+[[lean_lib]]
+name = "FilterQuotient"
+
+# The model of assemblies over a partial combinatory algebra.
+[[lean_lib]]
+name = "Realizability"
+
+# Presheaves and sheaves of setoids on a preorder.
+[[lean_lib]]
+name = "Sheaf"
+
+# The constructible hierarchy along a well-order, condensation, the definable well-order.
+[[lean_lib]]
+name = "Constructible"
+
+# A model of a type theory with `propext` and `choice`, built without excluded middle and choice.
+[[lean_lib]]
+name = "Constructive"
+
+# Sheaf models of a fragment of the type theory with `propext` and double-negation elimination.
+[[lean_lib]]
+name = "SheafModel"
+
+# The axioms of the main theorems.
+[[lean_lib]]
+name = "EndTheorems"

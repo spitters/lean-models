@@ -1,0 +1,15 @@
+Models of type theory in Lean
+Copyright (c) 2026 Bas Spitters
+
+This package is released under the MIT License; see the file LICENSE.
+
+The names and the premises of many rules of the judgement `TypeTheory.Der` in
+Constructive/TypeTheory/Syntax.lean follow the judgement `Defeq` of Metalean:
+
+  Metalean
+  Copyright (c) 2026 Jeremy Chen
+  Licensed under the Apache License, Version 2.0; see the file LICENSE-APACHE.
+
+The rules were changed: the terms carry annotations, the rules for inductive
+types are replaced by rules for natural numbers, sums, unit types, dependent
+sums and quotients, and coherence rules for the annotations are added.
