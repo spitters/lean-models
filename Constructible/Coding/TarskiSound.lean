@@ -29,7 +29,8 @@ def Constructible.Hierarchy.L.IsImmSub (χ : Constructible.Hierarchy.Form) : Con
   | .neg φ => χ = φ
   | .and φ₁ φ₂ => χ = φ₁ ∨ χ = φ₂
   | .ex φ => χ = φ
-  | _ => False
+  | .mem _ _ => False
+  | .eq _ _ => False
 
 namespace Constructible.Univ
 

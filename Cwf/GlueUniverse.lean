@@ -2,7 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-import Mathlib.Logic.Small.Basic
+import Cwf.Imports
 import Cwf.Glue
 
 /-!
@@ -28,7 +28,7 @@ variable {D : Cat.{u, v}} (B : CwF.{u, v, w} D)
 
 /-- The constant family `X` over a type `A₀` of `B` over the terminal context, at level `1`. -/
 def constFamily (A₀ : B.Ty 1 B.one) (X : Type w) : (glueCwF B).Ty 1 (glueCwF B).one :=
-  ⟨A₀, fun _ _ _ => X, fun h => absurd h (by omega)⟩
+  ⟨A₀, fun _ _ _ => X, fun h => absurd h Nat.one_ne_zero⟩
 
 /-- **The glued model has no universe tower** when `B` has a global element at level `1`. -/
 theorem glue_univ_false {A₀ : B.Ty 1 B.one} (t₀ : B.Tm 1 B.one) (h₀ : B.tp t₀ = A₀) :

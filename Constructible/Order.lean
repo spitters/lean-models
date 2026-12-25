@@ -36,7 +36,8 @@ universe u v
 a proper prefix of it are not comparable; in particular `[]` is neither below nor above any list. -/
 def Lex {α : Type v} (r : α → α → Prop) : List α → List α → Prop
   | a :: as, b :: bs => r a b ∨ (a = b ∧ Lex r as bs)
-  | _, _ => False
+  | [], _ => False
+  | _ :: _, [] => False
 
 /-- The shortlex order: by length, then lexicographically. -/
 def SLex {α : Type v} (r : α → α → Prop) (l l' : List α) : Prop :=
@@ -104,7 +105,7 @@ theorem slex_acc (P : α → Prop) (hP : ∀ a, P a → Acc (fun x y => P x ∧ 
   have main : ∀ n, ∀ l : List α, l.length = n → (∀ a ∈ l, P a) →
       Acc (fun l' l => (∀ a ∈ l', P a) ∧ SLex r l' l) l := by
     intro n
-    induction n using Nat.lt_wfRel.wf.induction with
+    induction n using wfInduction Nat.lt_wfRel.wf with
     | _ n ihn =>
       intro l hl hPl
       have hA := lex_acc r P hP n l hl hPl
@@ -204,7 +205,7 @@ theorem exists_min {α : Type v} (em : ∀ p : Prop, p ∨ ¬ p) (r : α → α 
     obtain ⟨a, ha⟩ := h
     have : ∀ a, ¬ S a := by
       intro a
-      induction a using hwf.induction with
+      induction a using wfInduction hwf with
       | _ a ih =>
         intro hSa
         rcases em (∃ b, S b ∧ r b a) with ⟨b, hb, hba⟩ | hn
@@ -297,7 +298,8 @@ def NLt : Name W → Name W → Prop
 /-- The lexicographic order of parameter lists. -/
 def NLex : List (Name W) → List (Name W) → Prop
   | a :: as, b :: bs => NLt a b ∨ (a = b ∧ NLex as bs)
-  | _, _ => False
+  | [], _ => False
+  | _ :: _, [] => False
 end
 
 theorem nlex_iff : ∀ ps qs : List (Name W), NLex o ps qs ↔ Lex (NLt o) ps qs := by
@@ -320,7 +322,7 @@ def RelP (x y : Name W) : Prop := WF o x ∧ NLt o x y
 
 theorem relP_acc : ∀ w : W, ∀ n : Name W, WF o n → n.stage = w → Acc (RelP o) n := by
   intro w
-  induction w using o.wf.induction with
+  induction w using wfInduction o.wf with
   | _ w ih =>
     intro n hn hw
     cases n with
@@ -461,7 +463,7 @@ def ltWO (em : ∀ p : Prop, p ∨ ¬ p) : WO (L o) where
   wf := by
     have key : ∀ n : WName o, ∀ x, IsLeastName o x n → Acc (lt o) x := by
       intro n
-      induction n using (Name.nlt_wf o).induction with
+      induction n using wfInduction (Name.nlt_wf o) with
       | _ n ih =>
         intro x hx
         constructor

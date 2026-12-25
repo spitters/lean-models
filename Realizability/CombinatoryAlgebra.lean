@@ -143,11 +143,11 @@ theorem k_const {c : A.V} (hc : P.D c) : ∃ f, A.app P.k c f ∧ P.D f ∧
 
 include P in
 /-- Evaluation is deterministic. -/
-theorem ev_det : ∀ {n : Nat} (e : Exp A n) {ρ : Fin n → A.V} {v v' : A.V},
+theorem ev_det {n : Nat} : ∀ (e : Exp A n) {ρ : Fin n → A.V} {v v' : A.V},
     e.Ev ρ v → e.Ev ρ v' → v = v'
-  | _, .var _, _, _, _, h, h' => h.trans h'.symm
-  | _, .const _, _, _, _, h, h' => h.trans h'.symm
-  | _, .app e₁ e₂, _, _, _, ⟨_, _, h1, h2, h3⟩, ⟨_, _, h1', h2', h3'⟩ => by
+  | .var _, _, _, _, h, h' => h.trans h'.symm
+  | .const _, _, _, _, h, h' => h.trans h'.symm
+  | .app e₁ e₂, _, _, _, ⟨_, _, h1, h2, h3⟩, ⟨_, _, h1', h2', h3'⟩ => by
     cases ev_det e₁ h1 h1'
     cases ev_det e₂ h2 h2'
     exact P.det h3 h3'

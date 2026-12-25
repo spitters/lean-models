@@ -51,14 +51,14 @@ macro "rule_intro " r:ident : tactic => `(tactic| (
   simp only [$r:ident, AllSem, Pat.inst, Pat.inst_num, sem0, sem1, sem2, sem3, sem4, sem5, sem6, sem7, sem8,
     sem9, sem10, sem11, sem12, sem13, sem14, sem15, sem16, sem17, sem18, sem19, sem20, sem21, sem22, sem23,
     and_true] at hp ⊢
-  try generalize List.getD ts 0 T.leaf = x0 at hp ⊢
-  try generalize List.getD ts 1 T.leaf = x1 at hp ⊢
-  try generalize List.getD ts 2 T.leaf = x2 at hp ⊢
-  try generalize List.getD ts 3 T.leaf = x3 at hp ⊢
-  try generalize List.getD ts 4 T.leaf = x4 at hp ⊢
-  try generalize List.getD ts 5 T.leaf = x5 at hp ⊢
-  try generalize List.getD ts 6 T.leaf = x6 at hp ⊢
-  try generalize List.getD ts 7 T.leaf = x7 at hp ⊢))
+  try generalize ts[0]?.getD T.leaf = x0 at hp ⊢
+  try generalize ts[1]?.getD T.leaf = x1 at hp ⊢
+  try generalize ts[2]?.getD T.leaf = x2 at hp ⊢
+  try generalize ts[3]?.getD T.leaf = x3 at hp ⊢
+  try generalize ts[4]?.getD T.leaf = x4 at hp ⊢
+  try generalize ts[5]?.getD T.leaf = x5 at hp ⊢
+  try generalize ts[6]?.getD T.leaf = x6 at hp ⊢
+  try generalize ts[7]?.getD T.leaf = x7 at hp ⊢))
 
 
 theorem fc {Q : Rule → Prop} {a : Rule} {l : List Rule} (ha : Q a) (h : ∀ p ∈ l, Q p) : ∀ p ∈ a :: l, Q p :=

@@ -2,8 +2,8 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
+import Constructible.Imports
 import Constructible.Names
-import Mathlib.Logic.Equiv.Defs
 
 /-!
 # The definable power set and the stages of `L W`

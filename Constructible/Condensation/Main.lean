@@ -321,7 +321,7 @@ theorem condensation (noLast : ∀ v, J (∃ w, M.o.lt v w)) : M.CondensationIso
       have hb₀ω : M.o.lt b₀ ω₀ := by
         obtain ⟨v, hv⟩ := hne₀
         exact M.o.lt_of_le_of_lt (le_of_not_lt (hb₀ v trivial)) hv
-      letI := M.completeV
+      let := M.completeV
       let N : M.toUniv.NatStages := M.natStages (M.o.iota noLast b₀) (M.o.iota_mono noLast b₀) ω₀
         (M.o.iota_lt_limit noLast hω₀ hb₀ω)
       exact M.condensation_iso_canonical N noLast hω₀ hne₀ hfirst

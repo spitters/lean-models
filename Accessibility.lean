@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Bas Spitters. All rights reserved.
+Released under MIT license.
+-/
 import Accessibility.AccProp
 import Accessibility.ArbitraryProposition
 import Accessibility.ArgumentNatural
@@ -23,3 +27,10 @@ import Accessibility.Subsingleton
 import Accessibility.Truth
 import Accessibility.Universe
 import Accessibility.Weakening
+
+/-!
+# Lean's predicate `Acc` in a model with inductive families
+
+The dependent recursor of the indexed W-types of a model, and the predicate `Acc` with its constructor and its recursor into
+every sort, in a model in which the propositions classify the types with at most one element.
+-/

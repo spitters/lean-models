@@ -70,7 +70,7 @@ theorem seqSem_sound {K : L o} (hK : ∀ d, mem o d K ↔ ∃ φ, IsCode S d φ)
       M = stageSet o w ∧ ExactLt w R := by
   obtain ⟨hord, htot, hstep⟩ := hS
   intro w
-  induction w using o.wf.induction with
+  induction w using wfInduction o.wf with
   | _ w ih =>
     intro hwb z M R hrel hpair
     have hγδ : stageLt o δ (ordL o w) := trans_stage o hbδ hwb

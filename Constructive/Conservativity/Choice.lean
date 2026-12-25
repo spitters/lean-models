@@ -31,7 +31,10 @@ theorem chSAt (A : Prop) : ChSAt.{i} A :=
 type `∀ x : ℕ, ∃ y : ℕ, a x y = b x y` in the context `choice`, and let `a` and `b` compute `f` and `g` on numerals:
 for all `k` and `j` the judgements `a k j ≡ f k j : ℕ` and `b k j ≡ g k j : ℕ` are derivable in the same context. All
 these derivations have the sorts `Sort 0`, `Sort 1`, `Sort 2` only (`Der.Bounded 5`). Then for every `k` there is a `j`
-with `f k j = g k j`. The proof uses neither excluded middle nor choice. -/
+with `f k j = g k j`. The proof uses neither excluded middle nor choice.
+
+The statement is also a corollary of `three_without_collection` (`Constructive.Conservativity.Usable`), which allows
+every context of `propext` and `choice` at `Sort 0`, `Sort 1`, `Sort 2`. -/
 theorem pi02_of_choice
     {e : Tm 1} {a b : Tm 3}
     (d : TypeTheory.Der TypeTheory.ctxChoice e e (.pi 1 0 .nat (TypeTheory.exEqTy a b))) (hd : d.Bounded 5)

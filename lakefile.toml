@@ -5,7 +5,7 @@ defaultTargets = ["Cwf", "Accessibility", "FilterQuotient", "Realizability", "Sh
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 # Categories with families and the type formers over them.
 [[lean_lib]]
@@ -35,7 +35,7 @@ name = "Constructible"
 [[lean_lib]]
 name = "Constructive"
 
-# Sheaf models of a fragment of the type theory with `propext` and double-negation elimination.
+# Models of the type theory in presheaves and sheaves of setoids, with up to four universes.
 [[lean_lib]]
 name = "SheafModel"
 

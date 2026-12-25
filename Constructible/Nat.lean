@@ -287,7 +287,7 @@ def IsNumeralLike (x : S) : Prop :=
   ∀ z, J (M.mem z x ∨ z = x) →
     J ((∀ w, M.mem w z → J False) ∨ ∃ y, M.mem y z ∧ ∀ u, (M.mem u z ↔ J (M.mem u y ∨ u = y)))
 
-instance (x : S) : Closed (M.IsNumeralLike x) := inferInstanceAs (Closed (∀ z, J _ → J _))
+instance (x : S) : Closed (M.IsNumeralLike x) := inferInstanceAs (Closed (∀ _, J _ → J _))
 
 /-- The formula `fNat` in `L_w` is `IsNumeralLike`, for `w` any stage (`L_w` is transitive). -/
 theorem sat_fNat_iff (w : V) {x : S} (hx : M.stageLt w x) : M.Sat w fNat [x] ↔ M.IsNumeralLike x := by
@@ -454,7 +454,7 @@ def succ (x : S) : S :=
 /-- For `x ∈ L_w`, `succ x` is `x ∪ {x}`, and it lies in every stage above `w`. -/
 theorem succ_spec {w : V} {x : S} (hx : M.stageLt w x) :
     M.SuccAt x (M.succ x) ∧ ∀ w', M.o.lt w w' → M.stageLt w' (M.succ x) := by
-  letI := M.completeS
+  let := M.completeS
   jobtain ⟨n, hw, hn⟩ := M.exists_isNode w fSucc [x] (by
     intro p hp
     cases hp with

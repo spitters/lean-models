@@ -76,7 +76,7 @@ def inductiveFiber (γ : Γ.X) (i : (I.1 γ).X) : Assembly.{u, w} P :=
 
 /-- **The inductive family**, a type over `ext Γ I`. -/
 def inductiveTy : Ty (max 1 (max ℓA ℓB)) (extAssembly Γ I) :=
-  ⟨fun z => inductiveFiber I Ah Bt src h z.1 z.2, fun e => absurd e (by omega)⟩
+  ⟨fun z => inductiveFiber I Ah Bt src h z.1 z.2, fun e => absurd e (Nat.ne_of_gt (Nat.le_max_left 1 _))⟩
 
 end Former
 
@@ -156,11 +156,11 @@ theorem children_realised {γ : Γ.X} {i : (I.1 γ).X} {a : (Ah.1 ⟨γ, i⟩).X
 /-- The node of the generic constructor. -/
 def supFun (z : ((assemblyCwF P).argCtx (pi P) I Ah Bt src h (inductiveTy I Ah Bt src h)).X) :
     ((assemblyCwF P).ext ((assemblyCwF P).ext Γ I) (inductiveTy I Ah Bt src h)).X :=
-  ⟨z.1.1, ⟨.sup z.1.2 (fun b => (piFun (max 1 (max ℓA ℓB)) (by omega) (X := Bt.1 z.1)
+  ⟨z.1.1, ⟨.sup z.1.2 (fun b => (piFun (max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _)) (X := Bt.1 z.1)
     (Y := childFamily I Ah Bt src h z.1) z.2 b).1), by
     obtain ⟨e, he⟩ := ((assemblyCwF P).argCtx (pi P) I Ah Bt src h (inductiveTy I Ah Bt src h)).total z
     obtain ⟨d, eg, -, heg, -⟩ := he
-    obtain ⟨hegD, hg⟩ := piFun_R (max 1 (max ℓA ℓB)) (by omega) (X := Bt.1 z.1)
+    obtain ⟨hegD, hg⟩ := piFun_R (max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _)) (X := Bt.1 z.1)
       (Y := childFamily I Ah Bt src h z.1) z.2 eg heg
     obtain ⟨va, hva⟩ := (Ah.1 z.1.1).total z.1.2
     obtain ⟨v, hv, -⟩ := P.pairOf_exists ((Ah.1 z.1.1).val _ _ hva) hegD
@@ -177,7 +177,7 @@ theorem treeRealizes_node (z : ((assemblyCwF P).argCtx (pi P) I Ah Bt src h (ind
     (hvg : ((assemblyCwF P).childrenTy (pi P) I Ah Bt src h (inductiveTy I Ah Bt src h)).1 z.1 |>.R z.2 vg)
     (hvn : P.PairOf va vg vn) :
     ((inductiveTy I Ah Bt src h).1 (supFun I Ah Bt src h z).1).R (supFun I Ah Bt src h z).2 vn := by
-  obtain ⟨hvgD, hg⟩ := piFun_R (max 1 (max ℓA ℓB)) (by omega) (X := Bt.1 z.1)
+  obtain ⟨hvgD, hg⟩ := piFun_R (max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _)) (X := Bt.1 z.1)
     (Y := childFamily I Ah Bt src h z.1) z.2 vg hvg
   refine .sup hva hvgD (fun b vb hb => ?_) (fun b vb hb w hw => ?_) hvn
   · obtain ⟨w, hw, -⟩ := hg b vb hb
@@ -244,7 +244,7 @@ theorem nodeChildren_tracked (ht : ∃ v, TreeRealizes (fun i => Ah.1 ⟨γ, i�
 def nodeArg (ht : ∃ v, TreeRealizes (fun i => Ah.1 ⟨γ, i⟩) (fun i a => Bt.1 ⟨⟨γ, i⟩, a⟩)
       (childIndexAt I Ah Bt src h γ) i (.sup a f) v) :
     ((assemblyCwF P).argCtx (pi P) I Ah Bt src h (inductiveTy I Ah Bt src h)).X :=
-  ⟨⟨⟨γ, i⟩, a⟩, piMk (max 1 (max ℓA ℓB)) (by omega) (X := Bt.1 ⟨⟨γ, i⟩, a⟩)
+  ⟨⟨⟨γ, i⟩, a⟩, piMk (max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _)) (X := Bt.1 ⟨⟨γ, i⟩, a⟩)
     (Y := childFamily I Ah Bt src h ⟨⟨γ, i⟩, a⟩) _ (nodeChildren_tracked I Ah Bt src h ht)⟩
 
 theorem supFun_nodeArg (ht : ∃ v, TreeRealizes (fun i => Ah.1 ⟨γ, i⟩) (fun i a => Bt.1 ⟨⟨γ, i⟩, a⟩)
@@ -258,7 +258,7 @@ theorem childHom_nodeArg (ht : ∃ v, TreeRealizes (fun i => Ah.1 ⟨γ, i⟩) (
     ((assemblyCwF P).childHom (pi P) I Ah Bt src h (inductiveTy I Ah Bt src h)).f
         ⟨nodeArg I Ah Bt src h ht, b⟩ =
       ⟨⟨γ, childIndexAt I Ah Bt src h γ i a b⟩, nodeChildren I Ah Bt src h ht b⟩ :=
-  (childHom_f I Ah Bt src h (k := max 1 (max ℓA ℓB)) (by omega) (inductiveTy I Ah Bt src h)
+  (childHom_f I Ah Bt src h (k := max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _)) (inductiveTy I Ah Bt src h)
     (nodeArg I Ah Bt src h ht) b).trans
     (Sigma.ext rfl (heq_of_eq (congrFun (piFun_piMk (max 1 (max ℓA ℓB)) _ _ _
       (nodeChildren_tracked I Ah Bt src h ht)) b)))

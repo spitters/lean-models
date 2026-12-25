@@ -73,7 +73,7 @@ def piAssembly : Nat → (X : Assembly.{u, w} P) → (X.X → Assembly.{u, w} P)
 theorem piAssembly_nabla (ℓ : Nat) : (ℓ' : Nat) → (X : Assembly.{u, w} P) → (Y : X.X → Assembly.{u, w} P) →
     Level.imax ℓ ℓ' = 0 → IsNabla (piAssembly ℓ' X Y)
   | 0, _, _, _ => ⟨_, rfl⟩
-  | n + 1, _, _, h => absurd h (by show max ℓ (n + 1) ≠ 0; omega)
+  | n + 1, _, _, h => absurd h (Nat.ne_of_gt (Nat.lt_of_lt_of_le n.succ_pos (Nat.le_max_right ℓ (n + 1))))
 
 /-- The `Π`-type former on families. -/
 def piTy {ℓ ℓ' : Nat} {Γ : Assembly.{u, w} P} (T : Ty ℓ Γ) (B : Ty ℓ' (extAssembly Γ T)) :

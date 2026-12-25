@@ -26,6 +26,8 @@ Theory*, Lemma 13.14; Kunen, *Set Theory*, IV.3 (relativization); Paulson, Isabe
 `Relative.thy` and `DPow_absolute.thy` (the absoluteness of `DPow`).
 -/
 
+set_option linter.concreteInstances false
+
 namespace Constructible.Hierarchy
 
 universe u

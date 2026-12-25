@@ -9,7 +9,20 @@ The presheaves of setoids on `K` form a [category with families](Presheaf.lean) 
 `rfl`; restriction is a relation, as in the work of [Pédrot][pedrot]. Let `j` be a [Lawvere–Tierney topology](Topology.lean)
 ([Mac Lane and Moerdijk][maclane]).
 
+* The presheaves have indexed W-types, [`Ty.W`](W.lean), with a recursor whose motive depends on the tree and whose
+  computation rule holds up to the equality of the motive: [`Tm.elim`, `Tm.elim_sup`](W.lean). They are stable under
+  substitution up to isomorphism, [`Ty.W.subIso`](WSubstitution.lean); a mutual block is an index. Accessibility eliminates
+  into types: [`Tm.accRec`, `Tm.accRec_step`](PresheafAcc.lean). Over a small preorder the universe of presheaves has a
+  code for them, a code of indexed trees [`Code.iw`](Code.lean) that decodes to the W-type:
+  [`ElCode.codeWIso`](PresheafUniverseWIso.lean).
+* The recursor commutes with substitution, [`Tm.elim_sub`](WSubstitutionElim.lean), and the isomorphisms `Ty.W.subIso`
+  are the identity at the identity and compose: [`Ty.W.subIso_id_to`, `Ty.W.subIso_comp_to`](WSubstitutionElim.lean).
+  The codes of `Σ`, `Π` and W-types are stable under substitution:
+  [`codeSigma_sub`, `codePi_sub`, `codeW_sub`](PresheafUniverseWSubstitution.lean).
 * Sheaves are closed under `Π`, `Σ` and identity types: [`IsSheaf.pi`, `IsSheaf.sigma`, `IsSheaf.id`](Basic.lean).
+  They are not closed under the W-type of presheaves: take one index, one shape and one position, all sheaves for the
+  topology in which every sieve is dense; then `Ty.W` of these data is not a sheaf, [`W_not_sheaf`](WNotSheaf.lean).
+  The W-types of sheaves have nodes that glue: [`Sheaf.Glue`](Glue/W.lean).
 * Every type has a sheafification, [`IsSheaf.sheafify`](Sheafification.lean), with a dependent eliminator into sheaves:
   [`sheafInd`, `sheafInd_eta`, `sheafInd_unique`](Sheafification.lean). It is a modality in the sense of
   [Rijke, Shulman and Spitters][modalities].
@@ -51,6 +64,122 @@ This gives a form of [Friedman's theorem][friedman] for `F`.
   [`pi02_of_propext_dne`](../SheafModel/ClassicalTransfer.lean). For one existential statement this is
   [`sigma01_of_propext_dne`](../SheafModel/ClassicalTransfer.lean).
 * `F` does not derive `∀ P : Prop, P` from these axioms: [`consistent_propext_dne`](../SheafModel/ClassicalTransfer.lean).
+
+## Full models, and the presheaf model as one
+
+[`FullModel Goal K n`](../SheafModel/FullModel.lean) is a class of models over a preorder `K` with `n` universes of
+types above the propositions: `Π`, `Σ`, sums, a unit, equality, natural numbers, quotients, indexed W-types with a
+recursor into every level, accessibility with a recursor into every level, and a code in each universe for the levels
+below it. Every operation has one clause for its restriction along the order, and the computation rules hold up to the
+relation of the model. The class contains no proof of a theorem of the type theory; soundness is the next section.
+
+* Derived facts: [`FullPi.pi_eta`, `FullPi.lam_along`, `FullAcc.toAccProp`](../SheafModel/FullModelLemmas.lean).
+* The presheaves of setoids over a preorder form a full model with one universe:
+  [`presheafFull`](../SheafModel/PresheafFull.lean). Its parts are in the files `SheafModel/Presheaf*.lean`. The code of
+  a `Π`-type records the restriction maps of the codomain, [`piT`](../SheafModel/PresheafPi.lean), so that equal codes
+  have related applications.
+* Over the preorder with one point this is the model of setoids: [`setoidFull`](../SheafModel/PresheafFull.lean). Two
+  different numerals are not related: [`presheafFull_num_inj`](../SheafModel/PresheafFull.lean).
+* The values of the operations at closed examples are checked in [`PresheafTests`](../SheafModel/PresheafTests.lean).
+
+All of these are proved without axioms.
+
+## Soundness of the type theory in every full model
+
+The type theory is the judgement [`Der`](../Constructive/TypeTheory/Syntax.lean) (`Π`, `Σ`, equality, natural numbers,
+quotients, sums, a unit, a sort for every level; it has no rule for W-types). Let `M` be a full model with `n`
+universes, over any preorder.
+
+* A term has a value at a stage and a valuation, an element of a code or a code:
+  [`Canon`, `Denotes`, `DenotesTy`](../SheafModel/FullDenotation.lean). The value is defined by recursion on the term, as
+  a relation. Terms with the same skeleton have related values
+  ([`canon_coh`](../SheafModel/FullCanonCoherence.lean)), and the values are stable under restriction, renaming and
+  substitution ([`canon_res`](../SheafModel/FullCanonRestriction.lean),
+  [`canon_ren`](../SheafModel/FullCanonRenaming.lean),
+  [`denotes_subst_both`](../SheafModel/FullCanonSubstitution.lean)).
+* A derivation `d` of `Γ ⊢ a ≡ b : A` that is within `n` universes has an interpretation in `M`:
+  [`interp`](../SheafModel/FullSoundness.lean). At every stage and every valid valuation of `Γ`, the terms `a` and `b`
+  denote related elements of a code that `A` denotes, or, when `A` is a sort, equal codes:
+  [`soundness`](../SheafModel/FullSoundness.lean). A judgement `Γ ⊢ A : Sort l` is interpreted as a judgement of types
+  at every level `l`, also when the model has no universe of level `l`.
+* [`Der.Within n`](../SheafModel/FullWithin.lean) says what a derivation asks of `n`: a sort `Sort l` that occurs as a
+  term has `l < n`; the rules of quotients need `0 < n`; a variable of a
+  type `Sort l` is substituted only when `l < n`. It is decidable, and a derivation within `n` universes is within
+  every larger number: [`Der.decWithin`, `Der.Within.mono`](../SheafModel/FullWithinLemmas.lean). Every derivation `d` has
+  a least such number, `d.universes`: [`Der.within_iff`, `Der.within_some`](../SheafModel/FullWithinSome.lean).
+* A derivation whose levels are bounded by `N` (`Der.Bounded N`) is within `N - 1` universes:
+  [`Der.Bounded.within`](../SheafModel/FullBounded.lean). So a model with `n` universes interprets the derivations
+  bounded by `n + 1`: [`interpBounded`, `soundness_bounded`,
+  `consistency_bounded`](../SheafModel/FullSoundnessBounded.lean).
+* The theory has the natural numbers, sums and the unit type as inductive types. The class has indexed W-types
+  (`FullW`); soundness concerns the syntax, which has no rule for them.
+* If `M` has a stage, then no closed term of `0 = 1` is derivable within `n`, up to the proposition `Goal` of the
+  model, and derivably equal numerals are equal up to `Goal`:
+  [`consistency`, `numerals_sound`](../SheafModel/FullConsistency.lean).
+* For the presheaf model over a preorder and for the model of setoids, which have one universe:
+  [`presheaf_soundness`, `presheaf_consistency`, `consistency_one`,
+  `numerals_one`](../SheafModel/FullSoundnessInstances.lean).
+* The rules of sums and of the unit type have the premise that the level is at least `1`. Without this premise the rules
+  derive `0 = 1`: [`LevelZero.falseProof`](../Constructive/TypeTheory/LevelZero.lean).
+
+All of these are proved without axioms ([`FullAxiomsCheck`](../SheafModel/FullAxiomsCheck.lean)).
+
+## Full models with more universes: the step from `n` to `n + 1`
+
+* [`Tower K n`](../SheafModel/TowerStep.lean) is a full model with `n ≥ 1` universes over `K` given by its formers
+  without recursors ([`FullFormers`](../SheafModel/FullFormers.lean)), the inversions of its inductive formers
+  (`NatInv`, `SumInv`, `QuotInv`, `WInv`, accessibility at the stages), and the fact that its propositions are the
+  sieves (`PropSieve`). The recursors follow from the inversions, for `Goal = False`:
+  [`FullFormers.toModel`](../SheafModel/FullFormersModel.lean), from `fullNatOf`, `fullSumOf`, `fullQuotOf`, `fullWOf`
+  in the files `SheafModel/FullOfInv*.lean`. For a general `Goal` the natural numbers have no recursor from an
+  inversion: [`no_fullNat`](../SheafModel/FullOfInvNatCounterexample.lean).
+* **The step**: [`Tower.step : Tower K n → Tower (BasePreorder.lift K) (n + 1)`](../SheafModel/TowerStep.lean), one
+  universe of Lean higher. A code of the model below is a presheaf of codes one universe higher
+  ([`Fibre.fib`](../SheafModel/TowerFibre.lean)). The codes of the step are those of the presheaf model over the
+  lifted preorder with a name ([`Tower.core`](../SheafModel/TowerCore.lean)): at a level from `1` to `n` the name is a
+  code of the model below, and above `n` there is no condition. A former at a level from `1` to `n` is the former of
+  the model below, and the other formers are those of the presheaf model; the universe of level `n` is new, and its
+  elements are the codes of level `n` of the model below
+  ([`towerUniv`, `towerUniv_top_el`](../SheafModel/TowerUniv.lean)). The parts are in the files
+  `SheafModel/Tower*.lean`.
+* The presheaf model is a tower with one universe, [`presheafTower`](../SheafModel/TowerStep.lean). For the numerals:
+  [`presheafFull2`, `presheafFull3`, `presheafFull4`](../SheafModel/TowerInstances.lean), and over the preorder with one
+  point `setoidFull2`, `setoidFull3`, `setoidFull4`. There is no definition for a variable `n`: each step raises the
+  universe of Lean.
+* The W-types of the step at a level from `1` to `n` are those of the model below, and this uses that the levels of
+  the indices, shapes and positions are at most the level of the W-type (`WLevel`):
+  [`towerW`](../SheafModel/TowerW.lean).
+* Soundness, consistency and the numerals for every tower with a stage, and for two, three and four universes:
+  [`Tower.soundness`, `Tower.consistency`, `Tower.numerals`, `consistency_four`,
+  `numerals_four`](../SheafModel/TowerInstances.lean).
+* A model with a stage and at least `d.universes` universes interprets the derivation `d`:
+  [`interpOf`, `soundness_of_le`](../SheafModel/FullUniverses.lean). So a closed derivation of `0 = 1` needs at least five
+  universes: [`four_lt_universes_of_false`](../SheafModel/TowerInstances.lean). If for every `N` one universe of Lean has
+  a full model with at least `N` universes and a stage, then there is no closed term of `0 = 1`:
+  [`consistency_of_models`](../SheafModel/FullUniverses.lean). This hypothesis is not proved here.
+
+All of these are proved without axioms.
+
+## Full models in sheaves, for every topology
+
+Let `K` have a topology, and let `Goal` hold as soon as the empty sieve covers some stage.
+
+* The sheaves are a `FullModelCore Goal K n`, a full model without accessibility, for `n = 1, 2, 3, 4`:
+  [`sheafFullCore`](../SheafModel/GlueFullW.lean) and
+  [`sheafModel2`, `sheafModel3`, `sheafModel4`](../SheafModel/GlueTowerInstances.lean).
+* A [`SheafTower`](../SheafModel/GlueTower.lean) with `m + 1` universes is a sheaf model with names for its codes. It gives one
+  with `m + 2` universes over the same preorder, one universe of Lean higher:
+  [`SheafTower.step`](../SheafModel/GlueTowerInstances.lean).
+* Accessibility on a cover has a recursor into every level: [`SheafTower.accRec`](../SheafModel/GlueTowerAcc.lean). Its
+  introduction rule is equivalent to a condition on the topology and the level of the model,
+  [`Shift`](../SheafModel/GlueAccLoc.lean): [`SheafTower.shift_iff_former`](../SheafModel/GlueTowerAcc.lean). The condition holds
+  for the trivial topology, [`shift_triv`](../SheafModel/GlueAccLoc.lean), so the presheaves over `K` itself are full models:
+  [`trivFull2`, `trivFull3`, `trivFull4`](../SheafModel/GlueTowerInstances.lean).
+* For the double-negation topology `Goal` is `False`, and for `Topology.friedman A` it is `A`. In both models
+  `∀ P Q : Prop, (P → Q) → (¬P → Q) → Q` holds:
+  [`nnModel4_em`, `friedmanModel4_em`](../SheafModel/GlueTowerInstances.lean).
+
+All of these are proved without axioms.
 
 [pedrot]: https://doi.org/10.1145/3373718.3394740
 [maclane]: https://doi.org/10.1007/978-1-4612-0927-0

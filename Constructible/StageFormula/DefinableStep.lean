@@ -276,7 +276,7 @@ theorem satD_rbex {P : S → Prop} (hv : ∀ y ∈ γ :: v, D y) (hj : (γ :: v)
 theorem satD_dom (hv : ∀ y ∈ γ :: v, D y) (hj : (γ :: v)[j]? = some f) :
     SatR D M.mem Eq (Form.bex j (Form.bex 0 (Form.bex 0 (Form.fPair 2 3 0)))) (γ :: v) ↔
       J (∃ z, M.Rel f γ z) :=
-  (satD_bex htr hv hj fun p hp => satD_bex htr hp rfl fun u hu => satD_bex htr hu rfl fun z hz =>
+  (satD_bex htr hv hj fun _ hp => satD_bex htr hp rfl fun _ hu => satD_bex htr hu rfl fun _ hz =>
     satD_J (satD_of htr hz (Form.delta0_fPair 2 3 0) (M.sat_fPair noLast rfl rfl rfl))).trans
   ⟨map fun ⟨p, hp, _, _, z, _, hpz⟩ => ⟨z, ret ⟨p, hp, hpz⟩⟩,
     fun k => bind k fun ⟨z, hz⟩ => map (fun ⟨p, hp, u, hu, hzu, hpz⟩ => ⟨p, hp, u, hu, z, hzu, hpz⟩)

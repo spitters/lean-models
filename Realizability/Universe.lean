@@ -2,7 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-import Mathlib.Logic.Small.Basic
+import Cwf.Imports
 import Realizability.NaturalModel
 import Cwf.Formers
 
@@ -31,7 +31,7 @@ def nablaType (X : Type w) : Assembly.{u, w} P where
 
 /-- The constant family `nablaType X` over the terminal assembly, at level `ℓ + 1`. -/
 def constNablaType (ℓ : Nat) (X : Type w) : (assemblyCwF.{u, w} P).Ty (ℓ + 1) (assemblyCwF.{u, w} P).one :=
-  ⟨fun _ => nablaType P X, fun h => absurd h (by omega)⟩
+  ⟨fun _ => nablaType P X, fun h => absurd h (Nat.succ_ne_zero ℓ)⟩
 
 /-- **The natural model of all families of assemblies has no universe tower.** -/
 theorem univ_false : (assemblyCwF.{u, w} P).Univ → False := by

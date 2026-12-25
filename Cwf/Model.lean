@@ -2,7 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-import Mathlib.Logic.Equiv.Defs
+import Cwf.Imports
 import Cwf.Quot
 import Cwf.Bool
 
@@ -11,7 +11,8 @@ import Cwf.Bool
 
 `Model C` collects the formers of Lean's type theory over one natural model in the category `C`: the
 universe tower (`Univ`), the universe `Ω` of propositions (`OmegaF`: proof irrelevance, the
-classifier of subsingleton types, uniqueness of the classifying proposition), `Π` with the level rule
+classifier of the subsingleton types without computational content, where the model says which types these are,
+uniqueness of the classifying proposition), `Π` with the level rule
 `Level.imax` (`PiF`), `Σ` (`SigF`), identity types with reflection (`ExtIdAll`), the empty
 proposition with elimination into every type (`EmptyF`), quotients (`QuotF`) and a type of two
 elements (`BoolF`).
@@ -35,7 +36,7 @@ structure Model (C : Cat.{u, v}) : Type (max u v (w + 1)) where
   toCwF : CwF.{u, v, w} C
   /-- The universe tower. -/
   univ : toCwF.Univ
-  /-- `Ω`: propositions, proof irrelevance, the classifier of subsingletons. -/
+  /-- `Ω`: propositions, proof irrelevance, the classifier of the subsingletons in `OmegaF.NoContent`. -/
   omega : toCwF.OmegaF
   /-- `Π`-types. -/
   pi : toCwF.PiF Level.imax

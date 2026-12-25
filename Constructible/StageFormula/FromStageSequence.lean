@@ -100,6 +100,7 @@ variable (hK : ∀ d, M.mem d K ↔ J (∃ φ, N.IsCode d φ))
 
 include hK
 
+omit hKc in
 /-- Soundness in a limit stage: `N.StageEqFromSem` at `(y, b)` gives a stage `u ≥ c` with `b = ordL u`, `y = L_u`. -/
 theorem stageEqFrom_sound {v : V} (hlim : M.o.IsLimit v) (hcv : M.o.lt c v) {y b : S} (hb : M.stageLt v b)
     (h : N.StageEqFromSem (M.stageLt v) K (M.ordL c) (M.stageSet c) y b) :
@@ -134,7 +135,7 @@ theorem exists_fSeq (v : V) : M.o.le c v → ∀ μ, M.o.IsLimit μ → M.o.lt v
       have hG' : M.IsSeqOn (fun w => M.o.le c w ∧ M.o.lt w v) G := by
         refine fun p => (hG p).trans ⟨fun ⟨hpv, hsat⟩ => ?_, fun h => ?_⟩
         · jobtain ⟨γ, hγ, y, _, hpair, hps⟩ := (N.sat_fSeqF noLast hcom hKc hcv hpv).1 hsat
-          jobtain ⟨w, h1, h2, rfl, rfl⟩ := N.stageEqFrom_sound noLast hcom hKc hK hlim hcv hγ hps
+          jobtain ⟨w, h1, h2, rfl, rfl⟩ := N.stageEqFrom_sound noLast hcom hK hlim hcv hγ hps
           exact ret ⟨w, ⟨h1, h2⟩, hpair⟩
         · jobtain ⟨w, ⟨hcw, hwv⟩, hpair⟩ := h
           jobtain ⟨q', hq', hq'v⟩ := M.lim_pair hlim (M.ordL_stage hwv) (M.stageSet_stage hwv)
@@ -174,7 +175,7 @@ theorem sat_stageEqFromF_iff {μ : V} (hμ : M.o.IsLimit μ) (hcμ : M.o.lt c μ
     M.Sat μ stageEqFromF (y :: b :: (N.stageEqPar K ++ [M.ordL c, M.stageSet c])) ↔
       J (∃ u, M.o.le c u ∧ M.o.lt u μ ∧ b = M.ordL u ∧ y = M.stageSet u) := by
   refine (N.sat_stageEqFromF_par noLast hcom hKc hcμ hy hb).trans
-    ⟨N.stageEqFrom_sound noLast hcom hKc hK hμ hcμ hb, fun h => ?_⟩
+    ⟨N.stageEqFrom_sound noLast hcom hK hμ hcμ hb, fun h => ?_⟩
   jobtain ⟨u, hcu, huμ, rfl, rfl⟩ := h
   exact N.stageEqFrom_complete noLast hcom hKc hK hμ hcu huμ
 

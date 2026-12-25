@@ -2,8 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Tactic.Basic
+import Constructible.Imports
 
 /-!
 # A type theory with annotated terms
@@ -23,9 +22,10 @@ A core of Lean's type theory whose terms carry the levels and types that Lean's 
   annotations by equal ones (`appAnn`, `lamAnn`, `sumRecAnn`), and the coherence
   rules `annCoh`, `annCohSig`, `annCohQ`: terms with the same skeleton (`Tm.skel`, `Tm.skelSig`, `Tm.skelQ`), that is,
   equal up to annotations, are equal. Weakening, instantiation, substitution and the conversion of the type of the
-  innermost variable are rules.
+  innermost variable are rules. The rules of sums and of the unit type, except the change of annotations, have the premise
+  `1 ≤ l`; what goes wrong without it is in `Constructive/TypeTheory/LevelZero.lean`.
 * `Der.Bounded N`: the levels of the derivation are below `N`, in the numbering in which `Sort l` counts as
-  `l + 2`, and the levels of sums and unit types are `≥ 1`; it is decidable (`Der.decBounded`). `Der.Bounded 5` allows
+  `l + 2`; it is decidable (`Der.decBounded`). `Der.Bounded 5` allows
   the sorts `Sort 0`, `Sort 1`, `Sort 2`.
 * `numeral`, `propextTy`: the numerals and the type of `propext`.
 
@@ -773,36 +773,41 @@ inductive Der : {n : Nat} → Ctx n → Tm n → Tm n → Tm n → Type
       (dC : Der (Γ.snoc .nat) C C (.sort l)) (dz : Der Γ z z (C.inst .zero))
       (ds : Der ((Γ.snoc .nat).snoc C) s s C.instSucc) (de : Der Γ e e .nat) :
       Der Γ (.natRec l C z s (.succ e)) (s.inst2 e (.natRec l C z s e)) (C.inst (.succ e))
-  | sumDF {n : Nat} {Γ : Ctx n} (l : Nat) {A₁ A₂ B₁ B₂ : Tm n} (dA : Der Γ A₁ A₂ (.sort l))
+  /-- The sum of two types of `Sort l`, for `1 ≤ l`: a sum of level `0` would be a proposition, proof
+  irrelevance would identify its injections, and the case analysis into the natural numbers would give `0 ≡ 1`
+  (`TypeTheory.LevelZero.falseProof`). -/
+  | sumDF {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) {A₁ A₂ B₁ B₂ : Tm n} (dA : Der Γ A₁ A₂ (.sort l))
       (dB : Der Γ B₁ B₂ (.sort l)) : Der Γ (.sum l A₁ B₁) (.sum l A₂ B₂) (.sort l)
-  | inlDF {n : Nat} {Γ : Ctx n} (l : Nat) {A₁ A₂ B₁ B₂ a₁ a₂ : Tm n} (dA : Der Γ A₁ A₂ (.sort l))
-      (dB : Der Γ B₁ B₂ (.sort l)) (da : Der Γ a₁ a₂ A₁) :
+  | inlDF {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) {A₁ A₂ B₁ B₂ a₁ a₂ : Tm n}
+      (dA : Der Γ A₁ A₂ (.sort l)) (dB : Der Γ B₁ B₂ (.sort l)) (da : Der Γ a₁ a₂ A₁) :
       Der Γ (.inl l A₁ B₁ a₁) (.inl l A₂ B₂ a₂) (.sum l A₁ B₁)
-  | inrDF {n : Nat} {Γ : Ctx n} (l : Nat) {A₁ A₂ B₁ B₂ b₁ b₂ : Tm n} (dA : Der Γ A₁ A₂ (.sort l))
-      (dB : Der Γ B₁ B₂ (.sort l)) (db : Der Γ b₁ b₂ B₁) :
+  | inrDF {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) {A₁ A₂ B₁ B₂ b₁ b₂ : Tm n}
+      (dA : Der Γ A₁ A₂ (.sort l)) (dB : Der Γ B₁ B₂ (.sort l)) (db : Der Γ b₁ b₂ B₁) :
       Der Γ (.inr l A₁ B₁ b₁) (.inr l A₂ B₂ b₂) (.sum l A₁ B₁)
-  | sumRecDF {n : Nat} {Γ : Ctx n} (l l' : Nat) {A B e₁ e₂ : Tm n} {C₁ C₂ c₁ c₁' c₂ c₂' : Tm (n + 1)}
+  | sumRecDF {n : Nat} {Γ : Ctx n} (l l' : Nat) (hl : 1 ≤ l) {A B e₁ e₂ : Tm n}
+      {C₁ C₂ c₁ c₁' c₂ c₂' : Tm (n + 1)}
       (dA : Der Γ A A (.sort l)) (dB : Der Γ B B (.sort l))
       (dC : Der (Γ.snoc (.sum l A B)) C₁ C₂ (.sort l'))
       (dc₁ : Der (Γ.snoc A) c₁ c₁' (Tm.instInl l A B C₁))
       (dc₂ : Der (Γ.snoc B) c₂ c₂' (Tm.instInr l A B C₁)) (de : Der Γ e₁ e₂ (.sum l A B)) :
       Der Γ (.sumRec l l' A B C₁ c₁ c₂ e₁) (.sumRec l l' A B C₂ c₁' c₂' e₂) (C₁.inst e₁)
-  | iotaInl {n : Nat} {Γ : Ctx n} (l l' : Nat) {A B a : Tm n} {C c₁ c₂ : Tm (n + 1)}
+  | iotaInl {n : Nat} {Γ : Ctx n} (l l' : Nat) (hl : 1 ≤ l) {A B a : Tm n} {C c₁ c₂ : Tm (n + 1)}
       (dA : Der Γ A A (.sort l)) (dB : Der Γ B B (.sort l))
       (dC : Der (Γ.snoc (.sum l A B)) C C (.sort l'))
       (dc₁ : Der (Γ.snoc A) c₁ c₁ (Tm.instInl l A B C))
       (dc₂ : Der (Γ.snoc B) c₂ c₂ (Tm.instInr l A B C)) (da : Der Γ a a A) :
       Der Γ (.sumRec l l' A B C c₁ c₂ (.inl l A B a)) (c₁.inst a) (C.inst (.inl l A B a))
-  | iotaInr {n : Nat} {Γ : Ctx n} (l l' : Nat) {A B b : Tm n} {C c₁ c₂ : Tm (n + 1)}
+  | iotaInr {n : Nat} {Γ : Ctx n} (l l' : Nat) (hl : 1 ≤ l) {A B b : Tm n} {C c₁ c₂ : Tm (n + 1)}
       (dA : Der Γ A A (.sort l)) (dB : Der Γ B B (.sort l))
       (dC : Der (Γ.snoc (.sum l A B)) C C (.sort l'))
       (dc₁ : Der (Γ.snoc A) c₁ c₁ (Tm.instInl l A B C))
       (dc₂ : Der (Γ.snoc B) c₂ c₂ (Tm.instInr l A B C)) (db : Der Γ b b B) :
       Der Γ (.sumRec l l' A B C c₁ c₂ (.inr l A B b)) (c₂.inst b) (C.inst (.inr l A B b))
-  | unitDF {n : Nat} {Γ : Ctx n} (l : Nat) : Der Γ (.unit l) (.unit l) (.sort l)
-  | starDF {n : Nat} {Γ : Ctx n} (l : Nat) : Der Γ (.star l) (.star l) (.unit l)
+  /-- The unit type of `Sort l`, for `1 ≤ l` as for the sums. -/
+  | unitDF {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) : Der Γ (.unit l) (.unit l) (.sort l)
+  | starDF {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) : Der Γ (.star l) (.star l) (.unit l)
   /-- η for the unit type: every element is `star`. -/
-  | unitEta {n : Nat} {Γ : Ctx n} (l : Nat) {e : Tm n} (d : Der Γ e e (.unit l)) :
+  | unitEta {n : Nat} {Γ : Ctx n} (l : Nat) (hl : 1 ≤ l) {e : Tm n} (d : Der Γ e e (.unit l)) :
       Der Γ e (.star l) (.unit l)
   /-- Annotation congruence for application: the domain and the codomain written on an
   application may be replaced by `Der`-equal ones (the codomain under the first domain). -/
@@ -851,8 +856,8 @@ inductive Der : {n : Nat} → Ctx n → Tm n → Tm n → Tm n → Type
       Der Δ (x.subst σ) (y.subst σ) (t.subst σ)
 
 /-- **The levels of a derivation are below `N`**: every level `l` that a rule uses satisfies
-`l + 2 < N` (`Sort l` has the type `Sort (l + 1)`), and the level of a sum or of a unit type is at least `1`. The
-rules of `Der` themselves do not ask this lower bound. -/
+`l + 2 < N` (`Sort l` has the type `Sort (l + 1)`). The lower bound `1 ≤ l` on the level of a sum or of a unit type is a
+premise of the rules of `Der`. -/
 def Der.Bounded (N : Nat) : {n : Nat} → {Γ : Ctx n} → {e₁ e₂ t : Tm n} → Der Γ e₁ e₂ t → Prop
   | _, _, _, _, _, .var _ l d => l + 2 < N ∧ d.Bounded N
   | _, _, _, _, _, .symm d => d.Bounded N
@@ -915,23 +920,21 @@ def Der.Bounded (N : Nat) : {n : Nat} → {Γ : Ctx n} → {e₁ e₂ t : Tm n} 
       1 + 2 < N ∧ l + 2 < N ∧ dC.Bounded N ∧ dz.Bounded N ∧ ds.Bounded N
   | _, _, _, _, _, .iotaSucc l dC dz ds de =>
       1 + 2 < N ∧ l + 2 < N ∧ dC.Bounded N ∧ dz.Bounded N ∧ ds.Bounded N ∧ de.Bounded N
-  | _, _, _, _, _, .sumDF l dA dB => 1 ≤ l ∧ l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N
-  | _, _, _, _, _, .inlDF l dA dB da =>
-      1 ≤ l ∧ l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ da.Bounded N
-  | _, _, _, _, _, .inrDF l dA dB db =>
-      1 ≤ l ∧ l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ db.Bounded N
-  | _, _, _, _, _, .sumRecDF l l' dA dB dC dc₁ dc₂ de =>
-      1 ≤ l ∧ l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
+  | _, _, _, _, _, .sumDF l _ dA dB => l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N
+  | _, _, _, _, _, .inlDF l _ dA dB da => l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ da.Bounded N
+  | _, _, _, _, _, .inrDF l _ dA dB db => l + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ db.Bounded N
+  | _, _, _, _, _, .sumRecDF l l' _ dA dB dC dc₁ dc₂ de =>
+      l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
         dc₁.Bounded N ∧ dc₂.Bounded N ∧ de.Bounded N
-  | _, _, _, _, _, .iotaInl l l' dA dB dC dc₁ dc₂ da =>
-      1 ≤ l ∧ l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
+  | _, _, _, _, _, .iotaInl l l' _ dA dB dC dc₁ dc₂ da =>
+      l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
         dc₁.Bounded N ∧ dc₂.Bounded N ∧ da.Bounded N
-  | _, _, _, _, _, .iotaInr l l' dA dB dC dc₁ dc₂ db =>
-      1 ≤ l ∧ l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
+  | _, _, _, _, _, .iotaInr l l' _ dA dB dC dc₁ dc₂ db =>
+      l + 2 < N ∧ l' + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ dC.Bounded N ∧
         dc₁.Bounded N ∧ dc₂.Bounded N ∧ db.Bounded N
-  | _, _, _, _, _, .unitDF l => 1 ≤ l ∧ l + 2 < N
-  | _, _, _, _, _, .starDF l => 1 ≤ l ∧ l + 2 < N
-  | _, _, _, _, _, .unitEta l d => 1 ≤ l ∧ l + 2 < N ∧ d.Bounded N
+  | _, _, _, _, _, .unitDF l _ => l + 2 < N
+  | _, _, _, _, _, .starDF l _ => l + 2 < N
+  | _, _, _, _, _, .unitEta l _ d => l + 2 < N ∧ d.Bounded N
   | _, _, _, _, _, .appAnn l₁ l₂ dA dB d =>
       l₁ + 2 < N ∧ l₂ + 2 < N ∧ dA.Bounded N ∧ dB.Bounded N ∧ d.Bounded N
   | _, _, _, _, _, .lamAnn l₁ l₂ dA dB d =>
@@ -1064,40 +1067,35 @@ def Der.decBounded (N : Nat) : {n : Nat} → {Γ : Ctx n} → {e₁ e₂ t : Tm 
     @instDecidableAnd _ _ (Nat.decLt (1 + 2) N) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
       (@instDecidableAnd _ _ (dC.decBounded N) (@instDecidableAnd _ _ (dz.decBounded N)
         (@instDecidableAnd _ _ (ds.decBounded N) (de.decBounded N)))))
-  | _, _, _, _, _, .sumDF l dA dB =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
-      (@instDecidableAnd _ _ (dA.decBounded N) (dB.decBounded N)))
-  | _, _, _, _, _, .inlDF l dA dB da =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
+  | _, _, _, _, _, .sumDF l _ dA dB =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N)
+      (@instDecidableAnd _ _ (dA.decBounded N) (dB.decBounded N))
+  | _, _, _, _, _, .inlDF l _ dA dB da =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N)
       (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
-        (da.decBounded N))))
-  | _, _, _, _, _, .inrDF l dA dB db =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
+        (da.decBounded N)))
+  | _, _, _, _, _, .inrDF l _ dA dB db =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N)
       (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
-        (db.decBounded N))))
-  | _, _, _, _, _, .sumRecDF l l' dA dB dC dc₁ dc₂ de =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
-      (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
-      (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
-        (@instDecidableAnd _ _ (dC.decBounded N) (@instDecidableAnd _ _ (dc₁.decBounded N)
-          (@instDecidableAnd _ _ (dc₂.decBounded N) (de.decBounded N))))))))
-  | _, _, _, _, _, .iotaInl l l' dA dB dC dc₁ dc₂ da =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
-      (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
+        (db.decBounded N)))
+  | _, _, _, _, _, .sumRecDF l l' _ dA dB dC dc₁ dc₂ de =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N) (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
       (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
         (@instDecidableAnd _ _ (dC.decBounded N) (@instDecidableAnd _ _ (dc₁.decBounded N)
-          (@instDecidableAnd _ _ (dc₂.decBounded N) (da.decBounded N))))))))
-  | _, _, _, _, _, .iotaInr l l' dA dB dC dc₁ dc₂ db =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
-      (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
+          (@instDecidableAnd _ _ (dc₂.decBounded N) (de.decBounded N)))))))
+  | _, _, _, _, _, .iotaInl l l' _ dA dB dC dc₁ dc₂ da =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N) (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
       (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
         (@instDecidableAnd _ _ (dC.decBounded N) (@instDecidableAnd _ _ (dc₁.decBounded N)
-          (@instDecidableAnd _ _ (dc₂.decBounded N) (db.decBounded N))))))))
-  | _, _, _, _, _, .unitDF l => @instDecidableAnd _ _ (Nat.decLe 1 l) (Nat.decLt (l + 2) N)
-  | _, _, _, _, _, .starDF l => @instDecidableAnd _ _ (Nat.decLe 1 l) (Nat.decLt (l + 2) N)
-  | _, _, _, _, _, .unitEta l d =>
-    @instDecidableAnd _ _ (Nat.decLe 1 l) (@instDecidableAnd _ _ (Nat.decLt (l + 2) N)
-      (d.decBounded N))
+          (@instDecidableAnd _ _ (dc₂.decBounded N) (da.decBounded N)))))))
+  | _, _, _, _, _, .iotaInr l l' _ dA dB dC dc₁ dc₂ db =>
+    @instDecidableAnd _ _ (Nat.decLt (l + 2) N) (@instDecidableAnd _ _ (Nat.decLt (l' + 2) N)
+      (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)
+        (@instDecidableAnd _ _ (dC.decBounded N) (@instDecidableAnd _ _ (dc₁.decBounded N)
+          (@instDecidableAnd _ _ (dc₂.decBounded N) (db.decBounded N)))))))
+  | _, _, _, _, _, .unitDF l _ => Nat.decLt (l + 2) N
+  | _, _, _, _, _, .starDF l _ => Nat.decLt (l + 2) N
+  | _, _, _, _, _, .unitEta l _ d => @instDecidableAnd _ _ (Nat.decLt (l + 2) N) (d.decBounded N)
   | _, _, _, _, _, .appAnn l₁ l₂ dA dB d =>
     @instDecidableAnd _ _ (Nat.decLt (l₁ + 2) N) (@instDecidableAnd _ _ (Nat.decLt (l₂ + 2) N)
       (@instDecidableAnd _ _ (dA.decBounded N) (@instDecidableAnd _ _ (dB.decBounded N)

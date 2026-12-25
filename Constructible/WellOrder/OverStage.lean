@@ -96,7 +96,7 @@ theorem sat_leastWitF (hom_lim : OmegaLeLimits S) {K : L o} (hK : ∀ d, mem o d
       WitP o δ φ v y ∧ ∀ z, WitP o δ φ v z → ¬ lt o z y := by
   have happ : ∀ z, SatR (stageLt o δ) (mem o) Eq φ ((z :: v) ++ ltPars S K E) ↔
       SatR (stageLt o δ) (mem o) Eq φ (z :: v) :=
-    fun z => SatR_append φ (v.length + 1) (z :: v) _ hφ (by simp)
+    fun z => SatR_append φ (v.length + 1) (z :: v) _ hφ (Nat.le_refl _)
   rw [leastWitF, SatR_and, show y :: v ++ ltPars S K E = (y :: v) ++ ltPars S K E from rfl, happ,
     SatR_all em]
   have hz : ∀ z, (SatR (stageLt o δ) (mem o) Eq (Form.rename renZ φ)

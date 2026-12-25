@@ -74,7 +74,7 @@ def onePoint (c : A.V) (hc : P.D c) : Assembly.{u, w} P where
 
 /-- The family of one-point assemblies, realised by `c₀` at `true` and `c₁` at `false`. -/
 def onePointFamily (c₀ c₁ : A.V) (h₀ : P.D c₀) (h₁ : P.D c₁) : (assemblyCwF P).Ty 1 (nablaBool P) :=
-  ⟨fun b => if b.down then onePoint P c₀ h₀ else onePoint P c₁ h₁, fun h => absurd h (by omega)⟩
+  ⟨fun b => if b.down then onePoint P c₀ h₀ else onePoint P c₁ h₁, fun h => absurd h Nat.one_ne_zero⟩
 
 theorem onePointFamily_X (c₀ c₁ : A.V) (h₀ : P.D c₀) (h₁ : P.D c₁) (b : ULift.{w} Bool) :
     ((onePointFamily.{u, w} P c₀ c₁ h₀ h₁).1 b).X = PUnit := by

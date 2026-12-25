@@ -64,17 +64,17 @@ theorem list_bound {α : Type} {Q : α → Nat → Prop} : ∀ {l : List α}, (�
 theorem look_app {xs v : List S} {n i : Nat} {x : S} (hl : xs.length = n) (h : v[i]? = some x) :
     (xs ++ v)[i + n]? = some x := by
   subst hl
-  rw [List.getElem?_append_right (Nat.le_add_left _ _), Nat.add_sub_cancel]
+  rw [Constructible.List.getElem?_append_right (Nat.le_add_left _ _), Nat.add_sub_cancel]
   exact h
 
 theorem look_front {xs v : List S} {n : Nat} (hl : xs.length = n) (j : Nat) (hj : j < n) :
     (xs ++ v)[0 + j]? = xs[j]? := by
   subst hl
-  rw [Nat.zero_add, List.getElem?_append_left hj]
+  rw [Nat.zero_add, Constructible.List.getElem?_append_left hj]
 
 theorem look_shift2 {xs v : List S} {n off : Nat} (hv : ∀ j, j < n → v[off + j]? = xs[j]?) (a b : S) :
     ∀ j, j < n → (a :: b :: v)[off + 2 + j]? = xs[j]? := fun j hj => by
-  rw [Nat.add_right_comm off 2 j, List.getElem?_cons_succ, List.getElem?_cons_succ]
+  rw [Nat.add_right_comm off 2 j, Constructible.List.getElem?_cons_succ, Constructible.List.getElem?_cons_succ]
   exact hv j hj
 
 /-! ## Truth, and finitely many quantifiers over a set -/
@@ -165,10 +165,9 @@ theorem pv_sound (ts : List T) : ∀ (p : Pat) (x : S), U1 M.toBase x → PV M (
   | .var j, x, _, h => by
     have : ∀ x y : S, Closed (x = y) := M.eqCl
     jobtain ⟨y, hy, e⟩ := h
-    rw [cds, List.getElem?_map] at hy
+    rw [cds, Constructible.List.getElem?_map] at hy
     rw [e]
-    show y = (cd M dc (ts.getD j .leaf)).1
-    rw [List.getD_eq_getElem?_getD]
+    show y = (cd M dc (ts[j]?.getD .leaf)).1
     cases ht : ts[j]? with
     | none => rw [ht] at hy; cases hy
     | some t => rw [ht] at hy; cases hy; rfl
@@ -186,8 +185,8 @@ theorem pv_sound (ts : List T) : ∀ (p : Pat) (x : S), U1 M.toBase x → PV M (
 theorem pv_complete (ts : List T) : ∀ p : Pat, p.Lt ts.length → PV M (cds M dc ts) p (cd M dc (p.inst ts)).1
   | .var j, h => by
     refine ret ⟨_, ?_, rfl⟩
-    show (cds M dc ts)[j]? = some (cd M dc (ts.getD j .leaf)).1
-    rw [cds, List.getElem?_map, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+    show (cds M dc ts)[j]? = some (cd M dc (ts[j]?.getD .leaf)).1
+    rw [cds, Constructible.List.getElem?_map, Constructible.List.getElem?_eq_getElem h]
     rfl
   | .leaf, _ => isEmp_emU M dc
   | .node a b, h => ret ⟨_, (cd M dc (a.inst ts)).2, ret ⟨_, (cd M dc (b.inst ts)).2, pv_complete ts a h.1,

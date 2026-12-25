@@ -197,42 +197,42 @@ theorem sound : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e₁
     exact Sem.iotaSucc (ty_ne_sort dC hC (lv hl)).1 (ihz hz)
       ((ihs hs).cast ((fixT dC hC hl).trans (congrArg (fun X => Ctx.snoc X C) (fixNat Γ))))
       ((ihC hC).cast (fixNat Γ)) (elt_small_of_ne de he (fun e => by cases e)).1 (ihe he)
-  | sumDF l dA dB ihA ihB =>
+  | sumDF l h1 dA dB ihA ihB =>
     intro hd
-    obtain ⟨h1, _, hA, hB⟩ := hd
+    obtain ⟨_, hA, hB⟩ := hd
     exact Sem.sum h1 (ty_sh_eq dA hA) (ty_sh_eq dB hB) (ihA hA) (ihB hB)
-  | inlDF l dA dB da ihA ihB iha =>
+  | inlDF l _ dA dB da ihA ihB iha =>
     intro hd
-    obtain ⟨_, hl, hA, hB, ha⟩ := hd
+    obtain ⟨hl, hA, hB, ha⟩ := hd
     exact Sem.inl (ty_ne_sort dA hA (lv hl)).1 (iha ha)
-  | inrDF l dA dB db ihA ihB ihb =>
+  | inrDF l _ dA dB db ihA ihB ihb =>
     intro hd
-    obtain ⟨_, hl, hA, hB, hb⟩ := hd
+    obtain ⟨hl, hA, hB, hb⟩ := hd
     exact Sem.inr (ty_ne_sort dB hB (lv hl)).1 (ihb hb)
-  | sumRecDF l l' dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
+  | sumRecDF l l' _ dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h1, h2, he⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h1, h2, he⟩ := hd
     exact Sem.sumRec (ty_ne_sort dC hC (lv hl')).1 ((ih₁ h1).cast (fixT dA hA hl))
       ((ih₂ h2).cast (fixT dB hB hl))
       (fun h => (ty_small dA hA h).1) (fun h => (ty_small dB hB h).1)
       (elt_small_of_ne de he (fun e => by cases e)).1 (ihA hA) (ihB hB) (ihe he)
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h1, h2, ha⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h1, h2, ha⟩ := hd
     exact Sem.iotaInl (ty_ne_sort dC hC (lv hl')).1 ((ih₁ h1).cast (fixT dA hA hl))
       ((ih₂ h2).cast (fixT dB hB hl))
       (fun h => (ty_small dA hA h).1) (fun h => (ty_small dB hB h).1)
       (elt_small da ha dA hA (lv hl)).1 (ty_ne_sort dA hA (lv hl)).1 (ihA hA) (ihB hB) (iha ha)
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h1, h2, hb⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h1, h2, hb⟩ := hd
     exact Sem.iotaInr (ty_ne_sort dC hC (lv hl')).1 ((ih₁ h1).cast (fixT dA hA hl))
       ((ih₂ h2).cast (fixT dB hB hl))
       (fun h => (ty_small dA hA h).1) (fun h => (ty_small dB hB h).1)
       (elt_small db hb dB hB (lv hl)).1 (ty_ne_sort dB hB (lv hl)).1 (ihA hA) (ihB hB) (ihb hb)
-  | unitDF l => intro _; exact Sem.unit l
-  | starDF l => intro _; exact Sem.star l
-  | unitEta l d ih => intro hd; exact Sem.unitEta (ih hd.2.2)
+  | unitDF l _ => intro _; exact Sem.unit l
+  | starDF l _ => intro _; exact Sem.star l
+  | unitEta l _ d ih => intro hd; exact Sem.unitEta (ih hd.2)
   | appAnn l₁ l₂ dA dB d ihA ihB ih =>
     intro hd
     exact Sem.appAnn (ih hd.2.2.2.2)

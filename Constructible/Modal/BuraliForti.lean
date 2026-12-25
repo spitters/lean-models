@@ -35,8 +35,7 @@ theorem not_lt_self_of_strictMono {α : Type v} (r : α → α → Prop) (hwf : 
     (f : α → α) (hf : ∀ x y, r x y → r (f x) (f y)) : ∀ x, r (f x) x → J False := by
   intro x
   refine hwf.induction (C := fun x => r (f x) x → J False) x ?_
-  · intro x ih
-    intro h
+  · intro x ih h
     exact ih (f x) h (hf _ _ h)
 
 namespace WO

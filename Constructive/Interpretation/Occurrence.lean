@@ -487,29 +487,29 @@ theorem noBad : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e₁
     have := hasBad_inst2 ie.1 hr js.1
     have := hasBad_inst (a := .succ e) ie.1 iC.1
     simp [Tm.hasBad, *]
-  | sumDF l dA dB ihA ihB =>
+  | sumDF l _ dA dB ihA ihB =>
     intro hd
-    obtain ⟨_, hl, hA, hB⟩ := hd
+    obtain ⟨hl, hA, hB⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     simp [Tm.hasBad, *]
-  | inlDF l dA dB da ihA ihB iha =>
+  | inlDF l _ dA dB da ihA ihB iha =>
     intro hd
-    obtain ⟨_, hl, hA, hB, ha⟩ := hd
+    obtain ⟨hl, hA, hB, ha⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     have ia := iha ha
     simp [Tm.hasBad, *]
-  | inrDF l dA dB db ihA ihB ihb =>
+  | inrDF l _ dA dB db ihA ihB ihb =>
     intro hd
-    obtain ⟨_, hl, hA, hB, hb⟩ := hd
+    obtain ⟨hl, hA, hB, hb⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     have ib := ihb hb
     simp [Tm.hasBad, *]
-  | sumRecDF l l' dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
+  | sumRecDF l l' _ dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h₁, h₂, he⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h₁, h₂, he⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     have gA := (snoc_bad dA hA hl iA).1
@@ -524,9 +524,9 @@ theorem noBad : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e₁
     have ie := ihe he
     have := hasBad_inst ie.1 iC.1
     simp [Tm.hasBad, *]
-  | @iotaInl n Γ l l' A B a C c₁ c₂ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | @iotaInl n Γ l l' _ A B a C c₁ c₂ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h₁, h₂, ha⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h₁, h₂, ha⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     have gA := (snoc_bad dA hA hl iA).1
@@ -542,9 +542,9 @@ theorem noBad : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e₁
     have := hasBad_inst (a := .inl l A B a) ia.1 iC.1
     have := hasBad_inst ia.1 i₁.1
     simp [Tm.hasBad, *]
-  | @iotaInr n Γ l l' A B b C c₁ c₂ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | @iotaInr n Γ l l' _ A B b C c₁ c₂ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, hl, hl', hA, hB, hC, h₁, h₂, hb⟩ := hd
+    obtain ⟨hl, hl', hA, hB, hC, h₁, h₂, hb⟩ := hd
     have iA := ihA hA
     have iB := ihB hB
     have gA := (snoc_bad dA hA hl iA).1
@@ -560,9 +560,9 @@ theorem noBad : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e₁
     have := hasBad_inst (a := .inr l A B b) ib.1 iC.1
     have := hasBad_inst ib.1 i₂.1
     simp [Tm.hasBad, *]
-  | unitDF l => intro _; exact ⟨rfl, rfl, rfl⟩
-  | starDF l => intro _; exact ⟨rfl, rfl, rfl⟩
-  | unitEta l d ih => intro hd; exact ⟨(ih hd.2.2).1, rfl, rfl⟩
+  | unitDF l _ => intro _; exact ⟨rfl, rfl, rfl⟩
+  | starDF l _ => intro _; exact ⟨rfl, rfl, rfl⟩
+  | unitEta l _ d ih => intro hd; exact ⟨(ih hd.2).1, rfl, rfl⟩
   | appAnn l₁ l₂ dA dB d ihA ihB ih =>
     intro hd
     obtain ⟨h1, h2, hA, hB, hd⟩ := hd

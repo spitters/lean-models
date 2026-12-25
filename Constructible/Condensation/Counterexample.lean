@@ -44,10 +44,10 @@ def lexLt (a b : Nat × Nat) : Prop := a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 < b.2)
 theorem lexLt_wf : WellFounded lexLt := by
   have key : ∀ n : Nat, ∀ m : Nat, Acc lexLt (n, m) := by
     intro n
-    induction n using Nat.lt_wfRel.wf.induction with
+    induction n using wfInduction Nat.lt_wfRel.wf with
     | _ n ihn =>
       intro m
-      induction m using Nat.lt_wfRel.wf.induction with
+      induction m using wfInduction Nat.lt_wfRel.wf with
       | _ m ihm =>
         constructor
         rintro ⟨a, b⟩ h

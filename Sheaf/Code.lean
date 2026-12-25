@@ -3,6 +3,7 @@ Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
 import Sheaf.Setoid
+import Sheaf.IndexedTree
 
 /-!
 # Codes of setoids, with observational equality
@@ -17,7 +18,9 @@ type theory (T. Altenkirch, C. McBride and W. Swierstra, *Observational equality
 Lean has no induction-recursion, so the codes are an inductive family indexed by their carriers. A dependent product or sum
 takes the predicate `D` of the elements of its domain as an argument, because its families are defined on the elements only;
 `Code.eq` asks `D` to be the domain of `rel a a`. The codes are `unit`, `prop` (propositions, related by bi-implication),
-`embed X` for a small setoid `X`, `pi`, `sigma`, `sum`, `id a x y` and `quot`.
+`embed X` for a small setoid `X`, `pi`, `sigma`, `sum`, `id a x y`, `quot`, and `iw`, the indexed W-type: trees indexed
+over the carrier of a code of indices (`Sheaf.WT`), whose elements are the trees that are natural for two relations of
+restriction given with the code. The clauses of `Code.eq` for two such codes are the structure `Code.IWEq`.
 
 * `Code.laws`: symmetry and transitivity of `Code.eq` and of `Code.rel`, the latter along equal codes.
 * `Code.rel_left`, `Code.rel_right`: related elements are elements of their setoids.
@@ -52,6 +55,16 @@ inductive Code : Type u → Type (u + 1) where
   | id {A : Type u} (a : Code A) (x y : A) : Code PUnit
   /-- The quotient of a type by a relation; its carrier is that of the type. -/
   | quot {A : Type u} (a : Code A) (R : A → A → Prop) : Code A
+  /-- The indexed W-type: the trees at the index `s₀`, over a code of the indices, codes of the shapes at an index
+  and codes of the positions of a shape. `D` and `E` are the predicates of the elements of the shapes and the
+  positions, `nxt` is the index of the child at a position. `ρA` and `ρB` are relations of restriction on the
+  shapes and on the positions; the elements are the trees that are natural for them. -/
+  | iw {S : Type u} (sc : Code S) {A : S → Type u} (D : ∀ s, A s → Prop)
+      {B : ∀ s (x : A s), D s x → Type u} (a : ∀ s, Code (A s)) (b : ∀ s x (d : D s x), Code (B s x d))
+      (E : ∀ s x (d : D s x), B s x d → Prop) (nxt : ∀ s x (d : D s x), B s x d → S)
+      (ρA : ∀ s₁ s₂, A s₁ → A s₂ → Prop)
+      (ρB : ∀ s₁ (x₁ : A s₁) (d₁ : D s₁ x₁) s₂ (x₂ : A s₂) (d₂ : D s₂ x₂), B s₁ x₁ d₁ → B s₂ x₂ d₂ → Prop)
+      (s₀ : S) : Code (WT A D B E nxt s₀)
 
 namespace Code
 
@@ -87,7 +100,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} c =>
       Code.casesOn (motive := fun B _ => ULift.{u} Prop → B → Prop) c
       (fun _ _ => False)
@@ -97,7 +111,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun X {_} c =>
       Code.casesOn (motive := fun B _ => X.carrier → B → Prop) c
       (fun _ _ => False)
@@ -107,7 +122,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} D {B₀} _ _ ra rb {_} c =>
       Code.casesOn (motive := fun B _ => ((x : _) → (d : D x) → B₀ x d) → B → Prop) c
       (fun _ _ => False)
@@ -117,7 +133,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} D {B₀} _ _ ra rb {_} c =>
       Code.casesOn (motive := fun B _ => ((x : _) × (d : PLift (D x)) × B₀ x d.down) → B → Prop) c
       (fun _ _ => False)
@@ -127,7 +144,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} a' b' p q => ra a' p.1 q.1 ∧ rb p.1 p.2.1.down (b' q.1 q.2.1.down) p.2.2 q.2.2)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} {_} _ _ ra rb {_} c =>
       Code.casesOn (motive := fun B _ => (_ ⊕ _) → B → Prop) c
       (fun _ _ => False)
@@ -137,7 +155,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} a' b' => sumRel (ra a') (rb b'))
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} a x y ra {_} c =>
       Code.casesOn (motive := fun B _ => PUnit → B → Prop) c
       (fun _ _ => False)
@@ -147,7 +166,8 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => ra a x y)
-      (fun {_} _ _ _ _ => False))
+      (fun {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
     (fun {_} a R ra {_} c =>
       Code.casesOn (motive := fun B _ => _ → B → Prop) c
       (fun _ _ => False)
@@ -157,8 +177,77 @@ noncomputable def rel {A : Type u} (a : Code A) : {B : Type u} → Code B → A 
       (fun {_} _ {_} _ _ _ _ => False)
       (fun {_} {_} _ _ _ _ => False)
       (fun {_} _ _ _ _ _ => False)
-      (fun {_} a' _ x x' => ra a x x ∧ ∃ y, Closure (qstep (ra a) R) x y ∧ ra a' y x'))
+      (fun {_} a' _ x x' => ra a x x ∧ ∃ y, Closure (qstep (ra a) R) x y ∧ ra a' y x')
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ _ _ => False))
+    (fun {_} _ {A} D {B₀} _ _ E nxt ρA ρB s₀ rsc ra rb {_} c =>
+      Code.casesOn (motive := fun B _ => WT A D B₀ E nxt s₀ → B → Prop) c
+      (fun _ _ => False)
+      (fun _ _ => False)
+      (fun _ _ _ => False)
+      (fun {_} _ {_} _ _ _ _ => False)
+      (fun {_} _ {_} _ _ _ _ => False)
+      (fun {_} {_} _ _ _ _ => False)
+      (fun {_} _ _ _ _ _ => False)
+      (fun {_} _ _ _ _ => False)
+      (fun {_} sc' {_} _ {_} a' b' _ _ ρA' ρB' _ T T' =>
+        IWRel (rsc sc') (fun s s' => ra s (a' s')) (fun s x d s' x' d' => rb s x d (b' s' x' d')) T T' ∧
+        IWRel (fun _ _ => True) ρA ρB T T ∧ IWRel (fun _ _ => True) ρA' ρB' T' T'))
     a
+
+/-- The clauses of the equality of two codes of indexed W-types. `eS`, `eA` and `eB` are the equalities of the codes
+of the indices, the shapes and the positions. -/
+structure IWEq {S S' : Type u} (sc : Code S) (sc' : Code S') {A : S → Type u} {A' : S' → Type u}
+    (D : ∀ s, A s → Prop) (D' : ∀ s, A' s → Prop) {B : ∀ s (x : A s), D s x → Type u}
+    {B' : ∀ s (x : A' s), D' s x → Type u} (a : ∀ s, Code (A s)) (a' : ∀ s, Code (A' s))
+    (b : ∀ s x (d : D s x), Code (B s x d)) (b' : ∀ s x (d : D' s x), Code (B' s x d))
+    (E : ∀ s x (d : D s x), B s x d → Prop) (E' : ∀ s x (d : D' s x), B' s x d → Prop)
+    (nxt : ∀ s x (d : D s x), B s x d → S) (nxt' : ∀ s x (d : D' s x), B' s x d → S')
+    (ρA : ∀ s₁ s₂, A s₁ → A s₂ → Prop) (ρA' : ∀ s₁ s₂, A' s₁ → A' s₂ → Prop)
+    (ρB : ∀ s₁ (x₁ : A s₁) (d₁ : D s₁ x₁) s₂ (x₂ : A s₂) (d₂ : D s₂ x₂), B s₁ x₁ d₁ → B s₂ x₂ d₂ → Prop)
+    (ρB' : ∀ s₁ (x₁ : A' s₁) (d₁ : D' s₁ x₁) s₂ (x₂ : A' s₂) (d₂ : D' s₂ x₂),
+      B' s₁ x₁ d₁ → B' s₂ x₂ d₂ → Prop)
+    (s₀ : S) (s₀' : S') (eS : Prop) (eA : S → S' → Prop)
+    (eB : ∀ s (x : A s) (_ : D s x) s' (x' : A' s') (_ : D' s' x'), Prop) : Prop where
+  /-- Equal codes of indices. -/
+  eS : eS
+  /-- The predicates are the domains of the relations. -/
+  dA : ∀ s x, D s x ↔ (a s).rel (a s) x x
+  dB : ∀ s x d y, E s x d y ↔ (b s x d).rel (b s x d) y y
+  dA' : ∀ s x, D' s x ↔ (a' s).rel (a' s) x x
+  dB' : ∀ s x d y, E' s x d y ↔ (b' s x d).rel (b' s x d) y y
+  /-- Related indices have equal codes of shapes. -/
+  eA : ∀ s s', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → eA s s'
+  /-- Related shapes have equal codes of positions. -/
+  eB : ∀ s s' x x' d d', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → (a s).rel (a' s') x x' →
+    eB s x d s' x' d'
+  /-- Every index, shape and position is related to one of the other code. -/
+  tS : ∀ s, sc.rel sc s s → ∃ s', sc'.rel sc' s' s' ∧ sc.rel sc' s s'
+  tS' : ∀ s', sc'.rel sc' s' s' → ∃ s, sc.rel sc s s ∧ sc.rel sc' s s'
+  tA : ∀ s s' x, sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → D s x →
+    ∃ x', D' s' x' ∧ (a s).rel (a' s') x x'
+  tA' : ∀ s s' x', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → D' s' x' →
+    ∃ x, D s x ∧ (a s).rel (a' s') x x'
+  tB : ∀ s s' x x' d d' y, sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → (a s).rel (a' s') x x' →
+    E s x d y → ∃ y', E' s' x' d' y' ∧ (b s x d).rel (b' s' x' d') y y'
+  tB' : ∀ s s' x x' d d' y', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' →
+    (a s).rel (a' s') x x' → E' s' x' d' y' → ∃ y, E s x d y ∧ (b s x d).rel (b' s' x' d') y y'
+  /-- The children at related positions have related indices. -/
+  nx : ∀ s s' x x' d d' y y', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' →
+    (a s).rel (a' s') x x' → E s x d y → E' s' x' d' y' → (b s x d).rel (b' s' x' d') y y' →
+    sc.rel sc' (nxt s x d y) (nxt' s' x' d' y')
+  /-- The relations of restriction agree on related shapes and positions. -/
+  rA : ∀ s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂', sc.rel sc s₁ s₁ → sc.rel sc s₂ s₂ → sc'.rel sc' s₁' s₁' →
+    sc'.rel sc' s₂' s₂' → sc.rel sc' s₁ s₁' → sc.rel sc' s₂ s₂' → D s₁ x₁ → D s₂ x₂ → D' s₁' x₁' →
+    D' s₂' x₂' → (a s₁).rel (a' s₁') x₁ x₁' → (a s₂).rel (a' s₂') x₂ x₂' →
+    (ρA s₁ s₂ x₁ x₂ ↔ ρA' s₁' s₂' x₁' x₂')
+  rB : ∀ s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂' d₁ d₂ d₁' d₂' y₁ y₂ y₁' y₂', sc.rel sc s₁ s₁ → sc.rel sc s₂ s₂ →
+    sc'.rel sc' s₁' s₁' → sc'.rel sc' s₂' s₂' → sc.rel sc' s₁ s₁' → sc.rel sc' s₂ s₂' →
+    (a s₁).rel (a' s₁') x₁ x₁' → (a s₂).rel (a' s₂') x₂ x₂' → E s₁ x₁ d₁ y₁ → E s₂ x₂ d₂ y₂ →
+    E' s₁' x₁' d₁' y₁' → E' s₂' x₂' d₂' y₂' → (b s₁ x₁ d₁).rel (b' s₁' x₁' d₁') y₁ y₁' →
+    (b s₂ x₂ d₂).rel (b' s₂' x₂' d₂') y₂ y₂' →
+    (ρB s₁ x₁ d₁ s₂ x₂ d₂ y₁ y₂ ↔ ρB' s₁' x₁' d₁' s₂' x₂' d₂' y₁' y₂')
+  /-- Related indices of the roots. -/
+  ix : sc.rel sc' s₀ s₀'
 
 /-- Code equality, by the structure of the codes. For products and sums: equal domains whose
 predicates are the domains of their relations, related arguments give equal codes, and every
@@ -174,7 +263,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} _ _ => False)
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -184,7 +274,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} _ _ => False)
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun X {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -194,7 +285,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} _ _ => False)
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} D {_} a _ ea eb {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -206,7 +298,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} _ _ => False)
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} D {_} a _ ea eb {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -218,7 +311,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
         (∀ x, D x → ∃ x', D' x' ∧ a.rel a' x x') ∧ (∀ x', D' x' → ∃ x, D x ∧ a.rel a' x x'))
       (fun {_} {_} _ _ => False)
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} {_} _ _ ea eb {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -228,7 +322,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} a' b' => ea a' ∧ eb b')
       (fun {_} _ _ _ => False)
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} a x y ea {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -238,7 +333,8 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
       (fun {_} _ {_} _ _ => False)
       (fun {_} {_} _ _ => False)
       (fun {_} a' x' y' => ea a' ∧ a.rel a' x x' ∧ a.rel a' y y')
-      (fun {_} _ _ => False))
+      (fun {_} _ _ => False)
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
     (fun {_} a R ea {_} c =>
       Code.casesOn (motive := fun _ _ => Prop) c
       False
@@ -252,7 +348,21 @@ noncomputable def eq {A : Type u} (a : Code A) : {B : Type u} → Code B → Pro
         (∀ x x' y y', a.rel a x x → a.rel a y y → a.rel a' x x' → a.rel a' y y' →
           (R x y ↔ R' x' y')) ∧
         (∀ x, a.rel a x x → ∃ x', a'.rel a' x' x' ∧ a.rel a' x x') ∧
-        (∀ x', a'.rel a' x' x' → ∃ x, a.rel a x x ∧ a.rel a' x x')))
+        (∀ x', a'.rel a' x' x' → ∃ x, a.rel a x x ∧ a.rel a' x x'))
+      (fun {_} _ {_} _ {_} _ _ _ _ _ _ _ => False))
+    (fun {_} sc {_} D {_} a b E nxt ρA ρB s₀ esc ea eb {_} c =>
+      Code.casesOn (motive := fun _ _ => Prop) c
+      False
+      False
+      (fun _ => False)
+      (fun {_} _ {_} _ _ => False)
+      (fun {_} _ {_} _ _ => False)
+      (fun {_} {_} _ _ => False)
+      (fun {_} _ _ _ => False)
+      (fun {_} _ _ => False)
+      (fun {_} sc' {_} D' {_} a' b' E' nxt' ρA' ρB' s₀' =>
+        IWEq sc sc' D D' a a' b b' E E' nxt nxt' ρA ρA' ρB ρB' s₀ s₀' (esc sc')
+          (fun s s' => ea s (a' s')) (fun s x d s' x' d' => eb s x d (b' s' x' d'))))
     a
 
 /-- The laws of a code: symmetry and transitivity of code equality and of the heterogeneous
@@ -1062,6 +1172,434 @@ theorem laws_quot {A : Type u} (S : Code A) (R : A → A → Prop) (hS : Laws S)
       | _ => exact False.elim h₁
     | _ => exact False.elim h₂
 
+/-! ### Indexed W-types -/
+
+section IWEqLaws
+
+variable {S S' S'' : Type u} {sc : Code S} {sc' : Code S'} {sc'' : Code S''}
+  {A : S → Type u} {A' : S' → Type u} {A'' : S'' → Type u}
+  {D : ∀ s, A s → Prop} {D' : ∀ s, A' s → Prop} {D'' : ∀ s, A'' s → Prop}
+  {B : ∀ s (x : A s), D s x → Type u} {B' : ∀ s (x : A' s), D' s x → Type u}
+  {B'' : ∀ s (x : A'' s), D'' s x → Type u}
+  {a : ∀ s, Code (A s)} {a' : ∀ s, Code (A' s)} {a'' : ∀ s, Code (A'' s)}
+  {b : ∀ s x (d : D s x), Code (B s x d)} {b' : ∀ s x (d : D' s x), Code (B' s x d)}
+  {b'' : ∀ s x (d : D'' s x), Code (B'' s x d)}
+  {E : ∀ s x (d : D s x), B s x d → Prop} {E' : ∀ s x (d : D' s x), B' s x d → Prop}
+  {E'' : ∀ s x (d : D'' s x), B'' s x d → Prop}
+  {nxt : ∀ s x (d : D s x), B s x d → S} {nxt' : ∀ s x (d : D' s x), B' s x d → S'}
+  {nxt'' : ∀ s x (d : D'' s x), B'' s x d → S''}
+  {ρA : ∀ s₁ s₂, A s₁ → A s₂ → Prop} {ρA' : ∀ s₁ s₂, A' s₁ → A' s₂ → Prop}
+  {ρA'' : ∀ s₁ s₂, A'' s₁ → A'' s₂ → Prop}
+  {ρB : ∀ s₁ (x₁ : A s₁) (d₁ : D s₁ x₁) s₂ (x₂ : A s₂) (d₂ : D s₂ x₂), B s₁ x₁ d₁ → B s₂ x₂ d₂ → Prop}
+  {ρB' : ∀ s₁ (x₁ : A' s₁) (d₁ : D' s₁ x₁) s₂ (x₂ : A' s₂) (d₂ : D' s₂ x₂),
+    B' s₁ x₁ d₁ → B' s₂ x₂ d₂ → Prop}
+  {ρB'' : ∀ s₁ (x₁ : A'' s₁) (d₁ : D'' s₁ x₁) s₂ (x₂ : A'' s₂) (d₂ : D'' s₂ x₂),
+    B'' s₁ x₁ d₁ → B'' s₂ x₂ d₂ → Prop}
+  {s₀ : S} {s₀' : S'} {s₀'' : S''}
+  {eS₁ : Prop} {eA₁ : S → S' → Prop} {eB₁ : ∀ s (x : A s) (_ : D s x) s' (x' : A' s') (_ : D' s' x'), Prop}
+  {eS₂ : Prop} {eA₂ : S' → S'' → Prop}
+  {eB₂ : ∀ s (x : A' s) (_ : D' s x) s' (x' : A'' s') (_ : D'' s' x'), Prop}
+
+/-- The clauses in the other direction, from symmetry of the relations of the components. -/
+theorem IWEq.symm' (h : IWEq sc sc' D D' a a' b b' E E' nxt nxt' ρA ρA' ρB ρB' s₀ s₀' eS₁ eA₁ eB₁)
+    {eS : Prop} {eA : S' → S → Prop} {eB : ∀ s' (x' : A' s') (_ : D' s' x') s (x : A s) (_ : D s x), Prop}
+    (hS : eS)
+    (sS : ∀ s s', sc.rel sc' s s' ↔ sc'.rel sc s' s)
+    (hA : ∀ s s', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → eA s' s)
+    (sA : ∀ s s' x x', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' →
+      ((a s).rel (a' s') x x' ↔ (a' s').rel (a s) x' x))
+    (hB : ∀ s s' x x' d d', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' → (a s).rel (a' s') x x' →
+      eB s' x' d' s x d)
+    (sB : ∀ s s' x x' d d' y y', sc.rel sc s s → sc'.rel sc' s' s' → sc.rel sc' s s' →
+      (a s).rel (a' s') x x' → ((b s x d).rel (b' s' x' d') y y' ↔ (b' s' x' d').rel (b s x d) y' y)) :
+    IWEq sc' sc D' D a' a b' b E' E nxt' nxt ρA' ρA ρB' ρB s₀' s₀ eS eA eB where
+  eS := hS
+  dA := h.dA'
+  dB := h.dB'
+  dA' := h.dA
+  dB' := h.dB
+  eA := fun s' s g' g r => hA s s' g g' ((sS s s').mpr r)
+  eB := fun s' s x' x d' d g' g r rx =>
+    have r' := (sS s s').mpr r
+    hB s s' x x' d d' g g' r' ((sA s s' x x' g g' r').mpr rx)
+  tS := fun s' g' => (h.tS' s' g').elim fun s ⟨g, r⟩ => ⟨s, g, (sS s s').mp r⟩
+  tS' := fun s g => (h.tS s g).elim fun s' ⟨g', r⟩ => ⟨s', g', (sS s s').mp r⟩
+  tA := fun s' s x' g' g r d' =>
+    have r' := (sS s s').mpr r
+    (h.tA' s s' x' g g' r' d').elim fun x ⟨dx, rx⟩ => ⟨x, dx, (sA s s' x x' g g' r').mp rx⟩
+  tA' := fun s' s x g' g r d =>
+    have r' := (sS s s').mpr r
+    (h.tA s s' x g g' r' d).elim fun x' ⟨dx', rx⟩ => ⟨x', dx', (sA s s' x x' g g' r').mp rx⟩
+  tB := fun s' s x' x d' d y' g' g r rx ey' =>
+    have r' := (sS s s').mpr r
+    have rx' := (sA s s' x x' g g' r').mpr rx
+    (h.tB' s s' x x' d d' y' g g' r' rx' ey').elim fun y ⟨ey, ry⟩ =>
+      ⟨y, ey, (sB s s' x x' d d' y y' g g' r' rx').mp ry⟩
+  tB' := fun s' s x' x d' d y g' g r rx ey =>
+    have r' := (sS s s').mpr r
+    have rx' := (sA s s' x x' g g' r').mpr rx
+    (h.tB s s' x x' d d' y g g' r' rx' ey).elim fun y' ⟨ey', ry⟩ =>
+      ⟨y', ey', (sB s s' x x' d d' y y' g g' r' rx').mp ry⟩
+  nx := fun s' s x' x d' d y' y g' g r rx ey' ey ry =>
+    have r' := (sS s s').mpr r
+    have rx' := (sA s s' x x' g g' r').mpr rx
+    have ry' := (sB s s' x x' d d' y y' g g' r' rx').mpr ry
+    (sS _ _).mp (h.nx s s' x x' d d' y y' g g' r' rx' ey ey' ry')
+  rA := fun s₁' s₂' s₁ s₂ x₁' x₂' x₁ x₂ g₁' g₂' g₁ g₂ r₁ r₂ d₁' d₂' d₁ d₂ rx₁ rx₂ =>
+    have r₁' := (sS s₁ s₁').mpr r₁
+    have r₂' := (sS s₂ s₂').mpr r₂
+    (h.rA s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂' g₁ g₂ g₁' g₂' r₁' r₂' d₁ d₂ d₁' d₂'
+      ((sA s₁ s₁' x₁ x₁' g₁ g₁' r₁').mpr rx₁) ((sA s₂ s₂' x₂ x₂' g₂ g₂' r₂').mpr rx₂)).symm
+  rB := fun s₁' s₂' s₁ s₂ x₁' x₂' x₁ x₂ d₁' d₂' d₁ d₂ y₁' y₂' y₁ y₂ g₁' g₂' g₁ g₂ r₁ r₂ rx₁ rx₂ e₁' e₂' e₁ e₂
+      ry₁ ry₂ =>
+    have r₁' := (sS s₁ s₁').mpr r₁
+    have r₂' := (sS s₂ s₂').mpr r₂
+    have rx₁' := (sA s₁ s₁' x₁ x₁' g₁ g₁' r₁').mpr rx₁
+    have rx₂' := (sA s₂ s₂' x₂ x₂' g₂ g₂' r₂').mpr rx₂
+    (h.rB s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂' d₁ d₂ d₁' d₂' y₁ y₂ y₁' y₂' g₁ g₂ g₁' g₂' r₁' r₂' rx₁' rx₂' e₁ e₂ e₁' e₂'
+      ((sB s₁ s₁' x₁ x₁' d₁ d₁' y₁ y₁' g₁ g₁' r₁' rx₁').mpr ry₁)
+      ((sB s₂ s₂' x₂ x₂' d₂ d₂' y₂ y₂' g₂ g₂' r₂' rx₂').mpr ry₂)).symm
+  ix := (sS s₀ s₀').mp h.ix
+
+/-- The clauses compose, from transitivity of the relations of the components and an index, a shape and a position
+in the middle. -/
+theorem IWEq.trans' (h₁ : IWEq sc sc' D D' a a' b b' E E' nxt nxt' ρA ρA' ρB ρB' s₀ s₀' eS₁ eA₁ eB₁)
+    (h₂ : IWEq sc' sc'' D' D'' a' a'' b' b'' E' E'' nxt' nxt'' ρA' ρA'' ρB' ρB'' s₀' s₀'' eS₂ eA₂ eB₂)
+    {eS : Prop} {eA : S → S'' → Prop}
+    {eB : ∀ s (x : A s) (_ : D s x) s'' (x'' : A'' s'') (_ : D'' s'' x''), Prop}
+    (hS : eS)
+    (tS : ∀ s s' s'', sc.rel sc' s s' → sc'.rel sc'' s' s'' → sc.rel sc'' s s'')
+    (mS : ∀ s s'', sc.rel sc s s → sc''.rel sc'' s'' s'' → sc.rel sc'' s s'' →
+      ∃ s', sc'.rel sc' s' s' ∧ sc.rel sc' s s' ∧ sc'.rel sc'' s' s'')
+    (hA : ∀ s s' s'', sc.rel sc s s → sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' → sc.rel sc' s s' →
+      sc'.rel sc'' s' s'' → eA s s'')
+    (tA : ∀ s s' s'' x x' x'', sc.rel sc s s → sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' → sc.rel sc' s s' →
+      sc'.rel sc'' s' s'' → (a s).rel (a' s') x x' → (a' s').rel (a'' s'') x' x'' → (a s).rel (a'' s'') x x'')
+    (mA : ∀ s s' s'' x x'', sc.rel sc s s → sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' → sc.rel sc' s s' →
+      sc'.rel sc'' s' s'' → D s x → D'' s'' x'' → (a s).rel (a'' s'') x x'' →
+      ∃ x', D' s' x' ∧ (a s).rel (a' s') x x' ∧ (a' s').rel (a'' s'') x' x'')
+    (hB : ∀ s s' s'' x x' x'' (d : D s x) (_ : D' s' x') (d'' : D'' s'' x''), sc.rel sc s s →
+      sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' →
+      sc.rel sc' s s' → sc'.rel sc'' s' s'' → (a s).rel (a' s') x x' → (a' s').rel (a'' s'') x' x'' →
+      eB s x d s'' x'' d'')
+    (tB : ∀ s s' s'' x x' x'' d d' d'' y y' y'', sc.rel sc s s → sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' →
+      sc.rel sc' s s' → sc'.rel sc'' s' s'' → (a s).rel (a' s') x x' → (a' s').rel (a'' s'') x' x'' →
+      (b s x d).rel (b' s' x' d') y y' → (b' s' x' d').rel (b'' s'' x'' d'') y' y'' →
+      (b s x d).rel (b'' s'' x'' d'') y y'')
+    (mB : ∀ s s' s'' x x' x'' d d' d'' y y'', sc.rel sc s s → sc'.rel sc' s' s' → sc''.rel sc'' s'' s'' →
+      sc.rel sc' s s' → sc'.rel sc'' s' s'' → (a s).rel (a' s') x x' → (a' s').rel (a'' s'') x' x'' →
+      E s x d y → E'' s'' x'' d'' y'' → (b s x d).rel (b'' s'' x'' d'') y y'' →
+      ∃ y', E' s' x' d' y' ∧ (b s x d).rel (b' s' x' d') y y' ∧ (b' s' x' d').rel (b'' s'' x'' d'') y' y'') :
+    IWEq sc sc'' D D'' a a'' b b'' E E'' nxt nxt'' ρA ρA'' ρB ρB'' s₀ s₀'' eS eA eB where
+  eS := hS
+  dA := h₁.dA
+  dB := h₁.dB
+  dA' := h₂.dA'
+  dB' := h₂.dB'
+  eA := fun s s'' g g'' r => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    exact hA s s' s'' g g' g'' r₁ r₂
+  eB := fun s s'' x x'' d d'' g g'' r rx => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₁, rx₂⟩ := mA s s' s'' x x'' g g' g'' r₁ r₂ d d'' rx
+    exact hB s s' s'' x x' x'' d d' d'' g g' g'' r₁ r₂ rx₁ rx₂
+  tS := fun s g => by
+    obtain ⟨s', g', r₁⟩ := h₁.tS s g
+    obtain ⟨s'', g'', r₂⟩ := h₂.tS s' g'
+    exact ⟨s'', g'', tS s s' s'' r₁ r₂⟩
+  tS' := fun s'' g'' => by
+    obtain ⟨s', g', r₂⟩ := h₂.tS' s'' g''
+    obtain ⟨s, g, r₁⟩ := h₁.tS' s' g'
+    exact ⟨s, g, tS s s' s'' r₁ r₂⟩
+  tA := fun s s'' x g g'' r d => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₁⟩ := h₁.tA s s' x g g' r₁ d
+    obtain ⟨x'', d'', rx₂⟩ := h₂.tA s' s'' x' g' g'' r₂ d'
+    exact ⟨x'', d'', tA s s' s'' x x' x'' g g' g'' r₁ r₂ rx₁ rx₂⟩
+  tA' := fun s s'' x'' g g'' r d'' => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₂⟩ := h₂.tA' s' s'' x'' g' g'' r₂ d''
+    obtain ⟨x, d, rx₁⟩ := h₁.tA' s s' x' g g' r₁ d'
+    exact ⟨x, d, tA s s' s'' x x' x'' g g' g'' r₁ r₂ rx₁ rx₂⟩
+  tB := fun s s'' x x'' d d'' y g g'' r rx ey => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₁, rx₂⟩ := mA s s' s'' x x'' g g' g'' r₁ r₂ d d'' rx
+    obtain ⟨y', ey', ry₁⟩ := h₁.tB s s' x x' d d' y g g' r₁ rx₁ ey
+    obtain ⟨y'', ey'', ry₂⟩ := h₂.tB s' s'' x' x'' d' d'' y' g' g'' r₂ rx₂ ey'
+    exact ⟨y'', ey'', tB s s' s'' x x' x'' d d' d'' y y' y'' g g' g'' r₁ r₂ rx₁ rx₂ ry₁ ry₂⟩
+  tB' := fun s s'' x x'' d d'' y'' g g'' r rx ey'' => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₁, rx₂⟩ := mA s s' s'' x x'' g g' g'' r₁ r₂ d d'' rx
+    obtain ⟨y', ey', ry₂⟩ := h₂.tB' s' s'' x' x'' d' d'' y'' g' g'' r₂ rx₂ ey''
+    obtain ⟨y, ey, ry₁⟩ := h₁.tB' s s' x x' d d' y' g g' r₁ rx₁ ey'
+    exact ⟨y, ey, tB s s' s'' x x' x'' d d' d'' y y' y'' g g' g'' r₁ r₂ rx₁ rx₂ ry₁ ry₂⟩
+  nx := fun s s'' x x'' d d'' y y'' g g'' r rx ey ey'' ry => by
+    obtain ⟨s', g', r₁, r₂⟩ := mS s s'' g g'' r
+    obtain ⟨x', d', rx₁, rx₂⟩ := mA s s' s'' x x'' g g' g'' r₁ r₂ d d'' rx
+    obtain ⟨y', ey', ry₁, ry₂⟩ := mB s s' s'' x x' x'' d d' d'' y y'' g g' g'' r₁ r₂ rx₁ rx₂ ey ey'' ry
+    exact tS _ _ _ (h₁.nx s s' x x' d d' y y' g g' r₁ rx₁ ey ey' ry₁)
+      (h₂.nx s' s'' x' x'' d' d'' y' y'' g' g'' r₂ rx₂ ey' ey'' ry₂)
+  rA := fun s₁ s₂ s₁'' s₂'' x₁ x₂ x₁'' x₂'' g₁ g₂ g₁'' g₂'' r₁ r₂ d₁ d₂ d₁'' d₂'' rx₁ rx₂ => by
+    obtain ⟨s₁', g₁', p₁, q₁⟩ := mS s₁ s₁'' g₁ g₁'' r₁
+    obtain ⟨s₂', g₂', p₂, q₂⟩ := mS s₂ s₂'' g₂ g₂'' r₂
+    obtain ⟨x₁', d₁', px₁, qx₁⟩ := mA s₁ s₁' s₁'' x₁ x₁'' g₁ g₁' g₁'' p₁ q₁ d₁ d₁'' rx₁
+    obtain ⟨x₂', d₂', px₂, qx₂⟩ := mA s₂ s₂' s₂'' x₂ x₂'' g₂ g₂' g₂'' p₂ q₂ d₂ d₂'' rx₂
+    exact (h₁.rA s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂' g₁ g₂ g₁' g₂' p₁ p₂ d₁ d₂ d₁' d₂' px₁ px₂).trans
+      (h₂.rA s₁' s₂' s₁'' s₂'' x₁' x₂' x₁'' x₂'' g₁' g₂' g₁'' g₂'' q₁ q₂ d₁' d₂' d₁'' d₂'' qx₁ qx₂)
+  rB := fun s₁ s₂ s₁'' s₂'' x₁ x₂ x₁'' x₂'' d₁ d₂ d₁'' d₂'' y₁ y₂ y₁'' y₂'' g₁ g₂ g₁'' g₂'' r₁ r₂ rx₁ rx₂
+      e₁ e₂ e₁'' e₂'' ry₁ ry₂ => by
+    obtain ⟨s₁', g₁', p₁, q₁⟩ := mS s₁ s₁'' g₁ g₁'' r₁
+    obtain ⟨s₂', g₂', p₂, q₂⟩ := mS s₂ s₂'' g₂ g₂'' r₂
+    obtain ⟨x₁', d₁', px₁, qx₁⟩ := mA s₁ s₁' s₁'' x₁ x₁'' g₁ g₁' g₁'' p₁ q₁ d₁ d₁'' rx₁
+    obtain ⟨x₂', d₂', px₂, qx₂⟩ := mA s₂ s₂' s₂'' x₂ x₂'' g₂ g₂' g₂'' p₂ q₂ d₂ d₂'' rx₂
+    obtain ⟨y₁', e₁', py₁, qy₁⟩ :=
+      mB s₁ s₁' s₁'' x₁ x₁' x₁'' d₁ d₁' d₁'' y₁ y₁'' g₁ g₁' g₁'' p₁ q₁ px₁ qx₁ e₁ e₁'' ry₁
+    obtain ⟨y₂', e₂', py₂, qy₂⟩ :=
+      mB s₂ s₂' s₂'' x₂ x₂' x₂'' d₂ d₂' d₂'' y₂ y₂'' g₂ g₂' g₂'' p₂ q₂ px₂ qx₂ e₂ e₂'' ry₂
+    exact (h₁.rB s₁ s₂ s₁' s₂' x₁ x₂ x₁' x₂' d₁ d₂ d₁' d₂' y₁ y₂ y₁' y₂' g₁ g₂ g₁' g₂' p₁ p₂ px₁ px₂
+        e₁ e₂ e₁' e₂' py₁ py₂).trans
+      (h₂.rB s₁' s₂' s₁'' s₂'' x₁' x₂' x₁'' x₂'' d₁' d₂' d₁'' d₂'' y₁' y₂' y₁'' y₂'' g₁' g₂' g₁'' g₂'' q₁ q₂
+        qx₁ qx₂ e₁' e₂' e₁'' e₂'' qy₁ qy₂)
+  ix := tS _ _ _ h₁.ix h₂.ix
+
+end IWEqLaws
+
+section IWLaws
+
+variable {A B : Type u} {S : Code A} (hS : Laws S)
+include hS
+
+theorem gl₁ {b : Code B} (e : S.eq b) {x : A} {y : B} (r : S.rel b x y) : S.rel S x x :=
+  hS.rel_trans₁ b S e (hS.eq_symm₁ b e) r (hS.rel_symm₁ b e r)
+
+theorem gr₂ {b : Code B} (e : b.eq S) {x : A} {y : B} (r : b.rel S y x) : b.rel b y y :=
+  hS.rel_trans₂ b b e (hS.eq_symm₂ b e) r (hS.rel_symm₂ b e r)
+
+end IWLaws
+
+theorem laws_iw {S : Type u} (sc : Code S) {A : S → Type u} (D : ∀ s, A s → Prop)
+    {B : ∀ s (x : A s), D s x → Type u} (a : ∀ s, Code (A s)) (b : ∀ s x (d : D s x), Code (B s x d))
+    (E : ∀ s x (d : D s x), B s x d → Prop) (nxt : ∀ s x (d : D s x), B s x d → S)
+    (ρA : ∀ s₁ s₂, A s₁ → A s₂ → Prop)
+    (ρB : ∀ s₁ (x₁ : A s₁) (d₁ : D s₁ x₁) s₂ (x₂ : A s₂) (d₂ : D s₂ x₂), B s₁ x₁ d₁ → B s₂ x₂ d₂ → Prop)
+    (s₀ : S) (hS : Laws sc) (hA : ∀ s, Laws (a s)) (hB : ∀ s x d, Laws (b s x d)) :
+    Laws (Code.iw sc D a b E nxt ρA ρB s₀) where
+  eq_symm₁ c h := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+      have e := h.eS
+      exact h.symm' (hS.eq_symm₁ sc' e)
+        (fun s s' => ⟨hS.rel_symm₁ sc' e, hS.rel_symm₂ sc' (hS.eq_symm₁ sc' e)⟩)
+        (fun s s' g g' r => (hA s).eq_symm₁ _ (h.eA s s' g g' r))
+        (fun s s' x x' g g' r => ⟨(hA s).rel_symm₁ _ (h.eA s s' g g' r),
+          (hA s).rel_symm₂ _ ((hA s).eq_symm₁ _ (h.eA s s' g g' r))⟩)
+        (fun s s' x x' d d' g g' r rx => (hB s x d).eq_symm₁ _ (h.eB s s' x x' d d' g g' r rx))
+        (fun s s' x x' d d' y y' g g' r rx => ⟨(hB s x d).rel_symm₁ _ (h.eB s s' x x' d d' g g' r rx),
+          (hB s x d).rel_symm₂ _ ((hB s x d).eq_symm₁ _ (h.eB s s' x x' d d' g g' r rx))⟩)
+    | _ => exact False.elim h
+  eq_symm₂ c h := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+      have e := h.eS
+      exact h.symm' (hS.eq_symm₂ sc' e)
+        (fun s' s => ⟨hS.rel_symm₂ sc' e, hS.rel_symm₁ sc' (hS.eq_symm₂ sc' e)⟩)
+        (fun s' s g' g r => (hA s).eq_symm₂ _ (h.eA s' s g' g r))
+        (fun s' s x' x g' g r => ⟨(hA s).rel_symm₂ _ (h.eA s' s g' g r),
+          (hA s).rel_symm₁ _ ((hA s).eq_symm₂ _ (h.eA s' s g' g r))⟩)
+        (fun s' s x' x d' d g' g r rx => (hB s x d).eq_symm₂ _ (h.eB s' s x' x d' d g' g r rx))
+        (fun s' s x' x d' d y' y g' g r rx => ⟨(hB s x d).rel_symm₂ _ (h.eB s' s x' x d' d g' g r rx),
+          (hB s x d).rel_symm₁ _ ((hB s x d).eq_symm₂ _ (h.eB s' s x' x d' d g' g r rx))⟩)
+    | _ => exact False.elim h
+  eq_trans₁ c c' h₁ h₂ := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' => cases c' with
+      | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        have e₃ := hS.eq_trans₁ sc' sc'' e₁ e₂
+        exact h₁.trans' h₂ e₃ (fun _ _ _ => hS.rel_trans₁ sc' sc'' e₁ e₂)
+          (fun s s'' g g'' r => (h₁.tS s g).elim fun s' ⟨g', r₁⟩ =>
+            ⟨s', g', r₁, hS.rel_trans₂ sc' sc'' (hS.eq_symm₁ sc' e₁) e₃ (hS.rel_symm₁ sc' e₁ r₁) r⟩)
+          (fun s s' s'' g g' g'' r₁ r₂ =>
+            (hA s).eq_trans₁ _ _ (h₁.eA s s' g g' r₁) (h₂.eA s' s'' g' g'' r₂))
+          (fun s s' s'' x x' x'' g g' g'' r₁ r₂ =>
+            (hA s).rel_trans₁ _ _ (h₁.eA s s' g g' r₁) (h₂.eA s' s'' g' g'' r₂))
+          (fun s s' s'' x x'' g g' g'' r₁ r₂ d d'' rx =>
+            have f₁ := h₁.eA s s' g g' r₁
+            have f₃ := (hA s).eq_trans₁ _ _ f₁ (h₂.eA s' s'' g' g'' r₂)
+            (h₁.tA s s' x g g' r₁ d).elim fun x' ⟨d', rx₁⟩ => ⟨x', d', rx₁,
+              (hA s).rel_trans₂ _ _ ((hA s).eq_symm₁ _ f₁) f₃ ((hA s).rel_symm₁ _ f₁ rx₁) rx⟩)
+          (fun s s' s'' x x' x'' d d' d'' g g' g'' r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).eq_trans₁ _ _ (h₁.eB s s' x x' d d' g g' r₁ rx₁)
+              (h₂.eB s' s'' x' x'' d' d'' g' g'' r₂ rx₂))
+          (fun s s' s'' x x' x'' d d' d'' y y' y'' g g' g'' r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).rel_trans₁ _ _ (h₁.eB s s' x x' d d' g g' r₁ rx₁)
+              (h₂.eB s' s'' x' x'' d' d'' g' g'' r₂ rx₂))
+          (fun s s' s'' x x' x'' d d' d'' y y'' g g' g'' r₁ r₂ rx₁ rx₂ ey ey'' ry =>
+            have f₁ := h₁.eB s s' x x' d d' g g' r₁ rx₁
+            have f₃ := (hB s x d).eq_trans₁ _ _ f₁ (h₂.eB s' s'' x' x'' d' d'' g' g'' r₂ rx₂)
+            (h₁.tB s s' x x' d d' y g g' r₁ rx₁ ey).elim fun y' ⟨ey', ry₁⟩ => ⟨y', ey', ry₁,
+              (hB s x d).rel_trans₂ _ _ ((hB s x d).eq_symm₁ _ f₁) f₃ ((hB s x d).rel_symm₁ _ f₁ ry₁) ry⟩)
+      | _ => exact False.elim h₂
+    | _ => exact False.elim h₁
+  eq_trans₂ c c' h₁ h₂ := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' => cases c' with
+      | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        have e₃ := hS.eq_trans₂ sc' sc'' e₁ e₂
+        exact h₁.trans' h₂ e₃ (fun _ _ _ => hS.rel_trans₂ sc' sc'' e₁ e₂)
+          (fun s' s'' g' g'' r => (h₁.tS s' g').elim fun s ⟨g, r₁⟩ =>
+            ⟨s, g, r₁, hS.rel_trans₁ sc' sc'' (hS.eq_symm₂ sc' e₁) e₃ (hS.rel_symm₂ sc' e₁ r₁) r⟩)
+          (fun s' s s'' g' g g'' r₁ r₂ =>
+            (hA s).eq_trans₂ _ _ (h₁.eA s' s g' g r₁) (h₂.eA s s'' g g'' r₂))
+          (fun s' s s'' x' x x'' g' g g'' r₁ r₂ =>
+            (hA s).rel_trans₂ _ _ (h₁.eA s' s g' g r₁) (h₂.eA s s'' g g'' r₂))
+          (fun s' s s'' x' x'' g' g g'' r₁ r₂ d' d'' rx =>
+            have f₁ := h₁.eA s' s g' g r₁
+            have f₃ := (hA s).eq_trans₂ _ _ f₁ (h₂.eA s s'' g g'' r₂)
+            (h₁.tA s' s x' g' g r₁ d').elim fun x ⟨d, rx₁⟩ => ⟨x, d, rx₁,
+              (hA s).rel_trans₁ _ _ ((hA s).eq_symm₂ _ f₁) f₃ ((hA s).rel_symm₂ _ f₁ rx₁) rx⟩)
+          (fun s' s s'' x' x x'' d' d d'' g' g g'' r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).eq_trans₂ _ _ (h₁.eB s' s x' x d' d g' g r₁ rx₁)
+              (h₂.eB s s'' x x'' d d'' g g'' r₂ rx₂))
+          (fun s' s s'' x' x x'' d' d d'' y' y y'' g' g g'' r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).rel_trans₂ _ _ (h₁.eB s' s x' x d' d g' g r₁ rx₁)
+              (h₂.eB s s'' x x'' d d'' g g'' r₂ rx₂))
+          (fun s' s s'' x' x x'' d' d d'' y' y'' g' g g'' r₁ r₂ rx₁ rx₂ ey' ey'' ry =>
+            have f₁ := h₁.eB s' s x' x d' d g' g r₁ rx₁
+            have f₃ := (hB s x d).eq_trans₂ _ _ f₁ (h₂.eB s s'' x x'' d d'' g g'' r₂ rx₂)
+            (h₁.tB s' s x' x d' d y' g' g r₁ rx₁ ey').elim fun y ⟨ey, ry₁⟩ => ⟨y, ey, ry₁,
+              (hB s x d).rel_trans₁ _ _ ((hB s x d).eq_symm₂ _ f₁) f₃ ((hB s x d).rel_symm₂ _ f₁ ry₁) ry⟩)
+      | _ => exact False.elim h₂
+    | _ => exact False.elim h₁
+  eq_trans₃ c c' h₁ h₂ := by
+    cases c' with
+    | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' => cases c with
+      | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        have e₃ := hS.eq_trans₃ sc' sc'' e₁ e₂
+        exact h₁.trans' h₂ e₃ (fun _ _ _ => hS.rel_trans₃ sc' sc'' e₁ e₂)
+          (fun s' s g' g r => (h₂.tS' s g).elim fun s'' ⟨g'', r₂⟩ =>
+            ⟨s'', g'', hS.rel_trans₂ sc' sc'' e₃ (hS.eq_symm₂ sc'' e₂) r (hS.rel_symm₂ sc'' e₂ r₂), r₂⟩)
+          (fun s' s'' s g' g'' g r₁ r₂ =>
+            (hA s).eq_trans₃ _ _ (h₁.eA s' s'' g' g'' r₁) (h₂.eA s'' s g'' g r₂))
+          (fun s' s'' s x' x'' x g' g'' g r₁ r₂ =>
+            (hA s).rel_trans₃ _ _ (h₁.eA s' s'' g' g'' r₁) (h₂.eA s'' s g'' g r₂))
+          (fun s' s'' s x' x g' g'' g r₁ r₂ d' d rx =>
+            have f₂ := h₂.eA s'' s g'' g r₂
+            have f₃ := (hA s).eq_trans₃ _ _ (h₁.eA s' s'' g' g'' r₁) f₂
+            (h₂.tA' s'' s x g'' g r₂ d).elim fun x'' ⟨d'', rx₂⟩ => ⟨x'', d'',
+              (hA s).rel_trans₂ _ _ f₃ ((hA s).eq_symm₂ _ f₂) rx ((hA s).rel_symm₂ _ f₂ rx₂), rx₂⟩)
+          (fun s' s'' s x' x'' x d' d'' d g' g'' g r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).eq_trans₃ _ _ (h₁.eB s' s'' x' x'' d' d'' g' g'' r₁ rx₁)
+              (h₂.eB s'' s x'' x d'' d g'' g r₂ rx₂))
+          (fun s' s'' s x' x'' x d' d'' d y' y'' y g' g'' g r₁ r₂ rx₁ rx₂ =>
+            (hB s x d).rel_trans₃ _ _ (h₁.eB s' s'' x' x'' d' d'' g' g'' r₁ rx₁)
+              (h₂.eB s'' s x'' x d'' d g'' g r₂ rx₂))
+          (fun s' s'' s x' x'' x d' d'' d y' y g' g'' g r₁ r₂ rx₁ rx₂ ey' ey ry =>
+            have f₂ := h₂.eB s'' s x'' x d'' d g'' g r₂ rx₂
+            have f₃ := (hB s x d).eq_trans₃ _ _ (h₁.eB s' s'' x' x'' d' d'' g' g'' r₁ rx₁) f₂
+            (h₂.tB' s'' s x'' x d'' d y g'' g r₂ rx₂ ey).elim fun y'' ⟨ey'', ry₂⟩ => ⟨y'', ey'',
+              (hB s x d).rel_trans₂ _ _ f₃ ((hB s x d).eq_symm₂ _ f₂) ry ((hB s x d).rel_symm₂ _ f₂ ry₂),
+              ry₂⟩)
+      | _ => exact False.elim h₁
+    | _ => exact False.elim h₂
+  rel_symm₁ c h T T' r := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+      have e := h.eS
+      exact ⟨IWRel.symm (fun s s' => hS.rel_symm₁ sc' e)
+        (fun s s' x x' rs rx =>
+          (hA s).rel_symm₁ _ (h.eA s s' (gl₁ hS e rs) (gr₁ hS e rs) rs) rx)
+        (fun s x d s' x' d' y y' rs rx ry =>
+          (hB s x d).rel_symm₂ _ ((hB s x d).eq_symm₁ _
+            (h.eB s s' x x' d d' (gl₁ hS e rs) (gr₁ hS e rs) rs rx)) ry) r.1, r.2.2, r.2.1⟩
+    | _ => exact False.elim h
+  rel_symm₂ c h T T' r := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+      have e := h.eS
+      exact ⟨IWRel.symm (fun s' s => hS.rel_symm₂ sc' e)
+        (fun s' s x' x rs rx =>
+          (hA s).rel_symm₂ _ (h.eA s' s (gr₂ hS e rs) (gl₂ hS e rs) rs) rx)
+        (fun s' x' d' s x d y' y rs rx ry =>
+          (hB s x d).rel_symm₁ _ ((hB s x d).eq_symm₂ _
+            (h.eB s' s x' x d' d (gr₂ hS e rs) (gl₂ hS e rs) rs rx)) ry) r.1, r.2.2, r.2.1⟩
+    | _ => exact False.elim h
+  rel_trans₁ c c' h₁ h₂ T T' T'' r₁ r₂ := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' => cases c' with
+      | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        have e₃ := hS.eq_trans₁ sc' sc'' e₁ e₂
+        have tS := fun {s s' s''} => hS.rel_trans₁ sc' sc'' e₁ e₂ (x := s) (y := s') (z := s'')
+        refine ⟨IWRel.trans (rs₁ := sc.rel sc') (rs₂ := sc'.rel sc'') (rs₃ := sc.rel sc'')
+          (fun _ _ _ => tS)
+          (fun s s' s'' x x' x'' q₁ q₂ => (hA s).rel_trans₁ _ _
+            (h₁.eA s s' (gl₁ hS e₁ q₁) (gr₁ hS e₁ q₁) q₁)
+            (h₂.eA s' s'' (gr₁ hS e₁ q₁) (gr₁ hS e₃ (tS q₁ q₂)) q₂))
+          (fun s x d s' x' d' s'' x'' d'' y y'' q₁ q₂ rx₁ rx₂ ey ey'' ry => ?_) r₁.1 r₂.1, r₁.2.1, r₂.2.2⟩
+        have g := gl₁ hS e₁ q₁
+        have g' := gr₁ hS e₁ q₁
+        have g'' := gr₁ hS e₃ (tS q₁ q₂)
+        have f₁ := h₁.eB s s' x x' d d' g g' q₁ rx₁
+        have f₃ := (hB s x d).eq_trans₁ _ _ f₁ (h₂.eB s' s'' x' x'' d' d'' g' g'' q₂ rx₂)
+        obtain ⟨y', ey', ry₁⟩ := h₁.tB s s' x x' d d' y g g' q₁ rx₁ ey
+        exact ⟨y', ey', ry₁,
+          (hB s x d).rel_trans₂ _ _ ((hB s x d).eq_symm₁ _ f₁) f₃ ((hB s x d).rel_symm₁ _ f₁ ry₁) ry⟩
+      | _ => exact False.elim h₂
+    | _ => exact False.elim h₁
+  rel_trans₂ c c' h₁ h₂ T' T T'' r₁ r₂ := by
+    cases c with
+    | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' => cases c' with
+      | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        refine ⟨IWRel.trans (rs₁ := sc'.rel sc) (rs₂ := sc.rel sc'') (rs₃ := sc'.rel sc'')
+          (fun _ _ _ => hS.rel_trans₂ sc' sc'' e₁ e₂)
+          (fun s' s s'' x' x x'' q₁ q₂ => (hA s).rel_trans₂ _ _
+            (h₁.eA s' s (gr₂ hS e₁ q₁) (gl₂ hS e₁ q₁) q₁)
+            (h₂.eA s s'' (gl₂ hS e₁ q₁) (gr₁ hS e₂ q₂) q₂))
+          (fun s' x' d' s x d s'' x'' d'' y' y'' q₁ q₂ rx₁ rx₂ ey' ey'' ry => ?_) r₁.1 r₂.1, r₁.2.1, r₂.2.2⟩
+        have g' := gr₂ hS e₁ q₁
+        have g := gl₂ hS e₁ q₁
+        have g'' := gr₁ hS e₂ q₂
+        have f₁ := h₁.eB s' s x' x d' d g' g q₁ rx₁
+        have f₃ := (hB s x d).eq_trans₂ _ _ f₁ (h₂.eB s s'' x x'' d d'' g g'' q₂ rx₂)
+        obtain ⟨y, ey, ry₁⟩ := h₁.tB s' s x' x d' d y' g' g q₁ rx₁ ey'
+        exact ⟨y, ey, ry₁,
+          (hB s x d).rel_trans₁ _ _ ((hB s x d).eq_symm₂ _ f₁) f₃ ((hB s x d).rel_symm₂ _ f₁ ry₁) ry⟩
+      | _ => exact False.elim h₂
+    | _ => exact False.elim h₁
+  rel_trans₃ c c' h₁ h₂ T' T'' T r₁ r₂ := by
+    cases c' with
+    | iw sc'' D'' a'' b'' E'' nxt'' ρA'' ρB'' s₀'' => cases c with
+      | iw sc' D' a' b' E' nxt' ρA' ρB' s₀' =>
+        have e₁ := h₁.eS
+        have e₂ := h₂.eS
+        have e₃ := hS.eq_trans₃ sc' sc'' e₁ e₂
+        have tS := fun {s' s'' s} => hS.rel_trans₃ sc' sc'' e₁ e₂ (x := s') (y := s'') (z := s)
+        refine ⟨IWRel.trans (rs₁ := sc'.rel sc'') (rs₂ := sc''.rel sc) (rs₃ := sc'.rel sc)
+          (fun _ _ _ => tS)
+          (fun s' s'' s x' x'' x q₁ q₂ => (hA s).rel_trans₃ _ _
+            (h₁.eA s' s'' (gr₂ hS e₃ (tS q₁ q₂)) (gr₂ hS e₂ q₂) q₁)
+            (h₂.eA s'' s (gr₂ hS e₂ q₂) (gl₂ hS e₂ q₂) q₂))
+          (fun s' x' d' s'' x'' d'' s x d y' y q₁ q₂ rx₁ rx₂ ey' ey ry => ?_) r₁.1 r₂.1, r₁.2.1, r₂.2.2⟩
+        have g' := gr₂ hS e₃ (tS q₁ q₂)
+        have g'' := gr₂ hS e₂ q₂
+        have g := gl₂ hS e₂ q₂
+        have f₂ := h₂.eB s'' s x'' x d'' d g'' g q₂ rx₂
+        have f₃ := (hB s x d).eq_trans₃ _ _ (h₁.eB s' s'' x' x'' d' d'' g' g'' q₁ rx₁) f₂
+        obtain ⟨y'', ey'', ry₂⟩ := h₂.tB' s'' s x'' x d'' d y g'' g q₂ rx₂ ey
+        exact ⟨y'', ey'',
+          (hB s x d).rel_trans₂ _ _ f₃ ((hB s x d).eq_symm₂ _ f₂) ry ((hB s x d).rel_symm₂ _ f₂ ry₂), ry₂⟩
+      | _ => exact False.elim h₁
+    | _ => exact False.elim h₂
+
 /-- Every code satisfies the laws. -/
 theorem laws : ∀ {A : Type u} (a : Code A), Laws a := by
   intro A a
@@ -1074,6 +1612,7 @@ theorem laws : ∀ {A : Type u} (a : Code A), Laws a := by
   | sum S R hS hR => exact laws_sum S R hS hR
   | id S x y hS => exact laws_id S x y hS
   | quot S R hS => exact laws_quot S R hS
+  | iw sc D a b E nxt ρA ρB s₀ hS hA hB => exact laws_iw sc D a b E nxt ρA ρB s₀ hS hA hB
 
 /-! ## Consequences of the laws -/
 

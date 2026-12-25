@@ -34,6 +34,12 @@ propositions with excluded middle, [`Truth`](Modal/Truth.lean), for a universe w
   [`L.powerSet`](Reflection.lean), from `em`. If moreover `L.Collects` holds and the limit stages are
   unbounded, then `κ⁺ ≤ 2^κ`, by an injection in `L o`: [`L.cardSucc_le_power`](WellOrder/Canonical.lean),
   from `em` and `uc`.
+* **Closed stages.** A stage `r` is closed ([`L.ClosedAt`](ClosedStage/Basic.lean)) if it is a nonzero limit of limits
+  and collection and power sets for the sets below `r` stay below `r`. Suppose that the stages have no last element and
+  that the order of the well-orders in `Type i` is embedded as an initial segment. Then there is a closed stage up to the end
+  of the segment: [`L.stages_one`](ClosedStage/Chain.lean). Each further universe gives one more closed stage:
+  [`L.stages_succ`](ClosedStage/Chain.lean). Both are from excluded middle and from unique choice in the universes
+  concerned.
 * **The order type of the well-orders.** Relative to a modality, no relation on a type in `Type i` is isomorphic to the
   order of the well-orders in `Type i`: [`burali_forti`](Modal/BuraliForti.lean).
 

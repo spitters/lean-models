@@ -111,7 +111,7 @@ limit every stage `L_w` has a set that is exactly `<_L` on it (induction along `
 theorem exists_exactLt_fin (hlim : ∀ v : W, ∃ μ, o.lt v μ ∧ o.IsLimit μ) :
     ∀ w : W, (∀ v, o.le v w → ¬ (o.IsLimit v ∧ ∃ v', o.lt v' v)) → ∃ R : L o, ExactLt w R := by
   intro w
-  induction w using o.wf.induction with
+  induction w using wfInduction o.wf with
   | _ w ih =>
     intro hnl
     rcases stage_cases em w with hmin | ⟨w', hw'⟩ | ⟨hl, v₀, hv₀⟩

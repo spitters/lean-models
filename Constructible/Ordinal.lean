@@ -136,7 +136,7 @@ def IsOrd (x : S) : Prop :=
 
 instance (x : S) : Closed (M.IsTrans x) := inferInstanceAs (Closed (∀ a b, M.mem b a → M.mem a x → M.mem b x))
 instance (x : S) : Closed (M.IsOrd x) :=
-  inferInstanceAs (Closed (_ ∧ (∀ a b c, M.mem a x → _) ∧ ∀ a b, M.mem a x → _ → J _))
+  inferInstanceAs (Closed (_ ∧ (∀ a _ _, M.mem a x → _) ∧ ∀ a _, M.mem a x → _ → J _))
 
 variable {M} in
 /-- The members of an ordinal are ordinals. -/

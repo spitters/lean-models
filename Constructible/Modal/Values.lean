@@ -219,7 +219,7 @@ has none when there are no stages. -/
 theorem not_complete_L : ¬ ∀ (A : Prop) (W : Type u), letI := friedman A
     ∀ o : WO W, Nonempty (Complete (L o)) := by
   intro h
-  letI := friedman True
+  let := friedman True
   let o : WO PEmpty.{u + 1} :=
     { lt := fun a => a.elim
       lt_closed := fun a => a.elim
@@ -236,7 +236,7 @@ theorem not_complete_L : ¬ ∀ (A : Prop) (W : Type u), letI := friedman A
 to `A`.** At `A := False` this is weak excluded middle. -/
 theorem dec_of_complete_nat (A : Prop) (c : letI := friedman A; Complete Nat) (p : Prop) :
     (p → A) ∨ ((p → A) → A) := by
-  letI := friedman A
+  let := friedman A
   let S : Nat → Prop := fun n => (p → n = 1) ∧ ((p → J False) → n = 0)
   have hS : ∀ n, Closed (S n) := fun n => inferInstanceAs (Closed ((p → n = 1) ∧ ((p → J False) → n = 0)))
   have ex : J (∃ n, S n) := by

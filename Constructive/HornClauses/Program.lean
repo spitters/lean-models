@@ -81,32 +81,40 @@ def SemFST (S U N N' : T) : Prop :=
 def SemSND (S U N N' : T) : Prop :=
   ∃ σ τ k, ∃ s : Sk Nat [] (.prod σ τ), S = encSh σ ∧ U = encSh τ ∧ N = cnumT k s ∧ N' = cnumT k (.snd s)
 
-def SemAt : Nat → T → Prop
-  | 0, I => SemNat I
-  | 1, .node I K => SemLt I K
-  | 2, .node A (.node B C) => SemAdd A B C
-  | 3, S => SemSh S
-  | 4, G => SemCtx G
-  | 5, .node G (.node S I) => SemVar G S I
-  | 6, .node G (.node S C) => SemSk G S C
-  | 7, .node K C => SemSkLt K C
-  | 8, .node K (.node C C') => SemShift K C C'
-  | 9, .node G Θ => SemEnv G Θ
-  | 10, .node S Q => SemClo S Q
-  | 11, .node Θ (.node I A) => SemLook Θ I A
-  | 12, .node S (.node F (.node Z R)) => SemItr S F Z R
-  | 13, .node Q Q' => SemStep Q Q'
-  | 14, .node Q Q' => SemRed Q Q'
-  | 15, .node Q Q' => SemNx Q Q'
-  | 16, .node Q I => SemBs Q I
-  | 17, .node S N => SemCODE S N
-  | 18, .node N I => SemLO N I
-  | 19, .node (.node N I) J => SemSH N I J
-  | 20, .node N Q => SemTY N Q
-  | 21, .node (.node S U) (.node (.node N N') N'') => SemAPP S U N N' N''
-  | 22, .node (.node S U) (.node N N') => SemFST S U N N'
-  | 23, .node (.node S U) (.node N N') => SemSND S U N N'
-  | _, _ => False
+/-- The predicate on nodes given by a relation between the two children; it fails at a leaf. -/
+def T.OnNode (R : T → T → Prop) : T → Prop
+  | .leaf => False
+  | .node a b => R a b
+
+/-- The meanings of the facts, in the order of their tags. -/
+def semTable : List (T → Prop) :=
+  [SemNat,
+   T.OnNode SemLt,
+   T.OnNode fun A => T.OnNode (SemAdd A),
+   SemSh,
+   SemCtx,
+   T.OnNode fun G => T.OnNode (SemVar G),
+   T.OnNode fun G => T.OnNode (SemSk G),
+   T.OnNode SemSkLt,
+   T.OnNode fun K => T.OnNode (SemShift K),
+   T.OnNode SemEnv,
+   T.OnNode SemClo,
+   T.OnNode fun Θ => T.OnNode (SemLook Θ),
+   T.OnNode fun S => T.OnNode fun F => T.OnNode (SemItr S F),
+   T.OnNode SemStep,
+   T.OnNode SemRed,
+   T.OnNode SemNx,
+   T.OnNode SemBs,
+   T.OnNode SemCODE,
+   T.OnNode SemLO,
+   T.OnNode fun NI J => T.OnNode (fun N I => SemSH N I J) NI,
+   T.OnNode SemTY,
+   T.OnNode fun SU M => T.OnNode (fun S U => T.OnNode (fun NN N'' => T.OnNode (fun N N' => SemAPP S U N N' N'') NN) M) SU,
+   T.OnNode fun SU M => T.OnNode (fun S U => T.OnNode (SemFST S U) M) SU,
+   T.OnNode fun SU M => T.OnNode (fun S U => T.OnNode (SemSND S U) M) SU]
+
+/-- The meaning of the facts with a given tag. A number that is no tag has no true facts. -/
+def SemAt (n : Nat) : T → Prop := semTable[n]?.getD fun _ => False
 
 /-- **The meaning of a fact.** -/
 def SemT : T → Prop

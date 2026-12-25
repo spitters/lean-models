@@ -53,7 +53,7 @@ variable {W : Type u} (o : WO W)
 def le (a b : W) : Prop := o.lt a b ∨ a = b
 
 theorem irrefl (a : W) : ¬ o.lt a a := fun h =>
-  (o.wf.induction (C := fun x => ¬ o.lt x x) a (fun x ih hx => ih x hx hx)) h
+  (wfInduction o.wf (C := fun x => ¬ o.lt x x) a (fun x ih hx => ih x hx hx)) h
 
 theorem le_refl (a : W) : o.le a a := Or.inr rfl
 
@@ -111,10 +111,10 @@ mutual
 /-- A name is well formed when the stages of its parameters lie below its stage, hereditarily. -/
 def WF : Name W → Prop
   | node w _ ps => WFL w ps
-/-- The parameter lists of well-formed names of stage `w`. -/
-def WFL (w : W) : List (Name W) → Prop
-  | [] => True
-  | p :: ps => (o.lt p.stage w ∧ WF p) ∧ WFL w ps
+/-- The parameter lists of well-formed names of a given stage. -/
+def WFL : W → List (Name W) → Prop
+  | _, [] => True
+  | w, p :: ps => (o.lt p.stage w ∧ WF p) ∧ WFL w ps
 end
 
 theorem WFL_iff (w : W) (ps : List (Name W)) :
@@ -146,7 +146,7 @@ theorem TLt_wf : WellFounded (TLt o) := by
   -- Every task whose stages are at most `w` is accessible, by induction on `w`.
   have key : ∀ w : W, ∀ t : Task W, o.le t.2.1.stage w → o.le t.2.2.stage w → Acc (TLt o) t := by
     intro w
-    induction w using o.wf.induction with
+    induction w using wfInduction o.wf with
     | _ w ih =>
       -- tasks with both stages below `w` are accessible
       have low : ∀ t : Task W, o.lt t.2.1.stage w → o.lt t.2.2.stage w → Acc (TLt o) t := by
@@ -206,7 +206,7 @@ def body (R : Bool → Name W → Name W → Prop) : Task W → Prop
 
 /-- Membership and equivalence of names, by well-founded recursion over `TLt`. -/
 def rel : Task W → Prop :=
-  (TLt_wf o).fix (fun t R => body o (fun k x y => ∃ h : TLt o (k, x, y) t, R (k, x, y) h) t)
+  wfFix (TLt_wf o) (fun t R => body o (fun k x y => ∃ h : TLt o (k, x, y) t, R (k, x, y) h) t)
 
 /-- Membership of names. -/
 def mem (x y : Name W) : Prop := rel o (false, x, y)
@@ -217,7 +217,7 @@ def eqv (x y : Name W) : Prop := rel o (true, x, y)
 theorem rel_eq (t : Task W) :
     rel o t = body o (fun k x y => ∃ _ : TLt o (k, x, y) t, rel o (k, x, y)) t := by
   unfold rel
-  exact WellFounded.fix_eq _ _ _
+  exact wfFix_eq _ _ _
 
 /-- If all tasks on names of stage below `v` are below the task `t`, then the relations restricted to the
 tasks below `t` give the same satisfaction over `D v` as `mem` and `eqv`. -/
@@ -344,7 +344,7 @@ theorem ind3 (P : Name W → Name W → Name W → Prop)
   have key : ∀ w : W, ∀ a b c : Name W, o.le a.stage w → o.le b.stage w → o.le c.stage w →
       P a b c := by
     intro w
-    induction w using o.wf.induction with
+    induction w using wfInduction o.wf with
     | _ w ih =>
       intro a b c h1 h2 h3
       apply step
@@ -539,7 +539,7 @@ theorem mem_stage (x : L o) (n : WName o) (h : mem o x (mk o n)) :
 theorem mem_wf : WellFounded (mem o) := by
   have key : ∀ w : W, ∀ n : WName o, n.1.stage = w → Acc (mem o) (mk o n) := by
     intro w
-    induction w using o.wf.induction with
+    induction w using wfInduction o.wf with
     | _ w ih =>
       intro n hn
       constructor

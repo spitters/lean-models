@@ -194,7 +194,7 @@ variable (M)
 /-- No nonzero limit at or below `w`. -/
 def FinStage (w : V) : Prop := ∀ v, M.o.le v w → (M.o.IsLimit v ∧ ∃ v', M.o.lt v' v) → J False
 
-instance (w : V) : Closed (M.FinStage w) := inferInstanceAs (Closed (∀ v, _ → _ → J False))
+instance (w : V) : Closed (M.FinStage w) := inferInstanceAs (Closed (∀ _, _ → _ → J False))
 
 variable {M}
 

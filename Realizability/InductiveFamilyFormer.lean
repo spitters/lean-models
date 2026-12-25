@@ -59,7 +59,7 @@ theorem foldPositive_sup {n : Nat} (X : Ty (n + 1) (extAssembly Γ I))
   dsimp only
   refine HEq.trans ?_ (castCarrier_heq _ _ _).symm
   refine heq_of_eq (Subtype.ext (funext fun b => ?_))
-  have e := childHom_f I Ah Bt src h (k := max 1 (max ℓA ℓB)) (by omega)
+  have e := childHom_f I Ah Bt src h (k := max 1 (max ℓA ℓB)) (Nat.ne_of_gt (Nat.le_max_left 1 _))
     (inductiveTy I Ah Bt src h) ⟨⟨⟨γ, i⟩, a⟩, g⟩ b
   have key : ∀ (y y' : ((assemblyCwF P).ext ((assemblyCwF P).ext Γ I) (inductiveTy I Ah Bt src h)).X), y = y' →
       HEq (foldRec I Ah Bt src h X ⟨_, sa, ta⟩ rfl y.1.1 y.1.2 y.2.1 y.2.2).1

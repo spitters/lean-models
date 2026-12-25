@@ -158,7 +158,7 @@ theorem enumAp_agree {P R E E' b b' : L o} (hR : IsWellOrderOn P R) (hE : IsEnum
     (hE' : IsEnumAp P R E' b') :
     ∀ γ, mem o γ b → mem o γ b' → ∀ x x', Rel o E γ x → Rel o E' γ x' → x = x' := by
   intro γ
-  induction γ using (mem_wf o).induction with
+  induction γ using wfInduction (mem_wf o) with
   | _ γ ih =>
     intro hγb hγb' x x' h h'
     have hsame : ∀ z, (∀ δ, mem o δ γ → ¬ Rel o E δ z) ↔ (∀ δ, mem o δ γ → ¬ Rel o E' δ z) := by

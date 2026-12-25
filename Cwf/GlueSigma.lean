@@ -46,7 +46,7 @@ def glueSigTy {ℓ ℓ' : Nat} {Γ : GCtx B} (A : GTy B ℓ Γ) (Bt : GTy B ℓ'
   base := SB.Sig A.base Bt.base
   rel γ r p := Σ s : A.rel γ r (globalFst SB p),
     Bt.rel (ptExt γ (globalFst SB p)) (extWit A r (globalFst SB p) s) (globalSnd SB p)
-  rel_prop h := absurd h (by omega)
+  rel_prop h := absurd h (Nat.ne_of_gt (Nat.le_max_left 1 _))
 
 theorem fst_congr {ℓ ℓ' : Nat} {T T' : B.Ty ℓ B.one} (e : T = T') {U : B.Ty ℓ' (B.ext B.one T)}
     {U' : B.Ty ℓ' (B.ext B.one T')} (hU : HEq U U') (p : B.Tm (max 1 (max ℓ ℓ')) B.one)

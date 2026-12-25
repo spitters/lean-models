@@ -125,10 +125,10 @@ mutual
 /-- A name is well formed when the stages of its parameters lie below its stage, hereditarily. -/
 def WF : Name W → Prop
   | node w _ ps => WFL w ps
-/-- The parameter lists of well-formed names of stage `w`. -/
-def WFL (w : W) : List (Name W) → Prop
-  | [] => True
-  | p :: ps => (o.lt p.stage w ∧ WF p) ∧ WFL w ps
+/-- The parameter lists of well-formed names of a given stage. -/
+def WFL : W → List (Name W) → Prop
+  | _, [] => True
+  | w, p :: ps => (o.lt p.stage w ∧ WF p) ∧ WFL w ps
 end
 
 theorem WFL_iff (w : W) (ps : List (Name W)) :
@@ -367,8 +367,7 @@ theorem ind3 (P : Name W → Name W → Name W → Prop) [∀ a b c, Closed (P a
       P a b c := by
     intro w
     refine o.wf.induction w ?_
-    · intro w ih
-      intro a b c h1 h2 h3
+    · intro w ih a b c h1 h2 h3
       apply step
       intro a' b' c' hB
       obtain ⟨ha, hb, hc⟩ := hB w h1 h2 h3
@@ -567,8 +566,7 @@ theorem mem_wf : Truth.WF (mem o) := by
   have key : ∀ w : W, ∀ n : WName o, n.1.stage = w → Truth.Acc (mem o) (mk o n) := by
     intro w
     refine o.wf.induction w ?_
-    · intro w ih
-      intro n hn
+    · intro w ih n hn
       refine Truth.Acc.intro _ ?_
       intro x hx
       jobtain ⟨m, rfl, hm⟩ := mem_stage o x n hx

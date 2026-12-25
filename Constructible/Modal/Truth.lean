@@ -2,8 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Tactic.Basic
+import Constructible.Lookup
 
 /-!
 # Truth relative to a modality

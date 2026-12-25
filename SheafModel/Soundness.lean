@@ -1740,8 +1740,6 @@ variable (M)
 /-- **The interpretation of the derivations of the fragment** in a Kripke model. -/
 theorem fragment_add2_zero {N l : Nat} (e : l = 0) (h : 2 < N) : l + 2 < N := e ▸ h
 
-theorem fragment_one_le {l : Nat} (e : l = 1) : 1 ≤ l := e ▸ Nat.le_refl 1
-
 theorem fragment_add2_one {N l : Nat} (e : l = 1) (h : 1 + 2 < N) : l + 2 < N := e ▸ h
 
 def interp : {m : Nat} → {Γ : Ctx m} → {e₁ e₂ t : Tm m} → (d : Der Γ e₁ e₂ t) →
@@ -1791,32 +1789,32 @@ def interp : {m : Nat} → {Γ : Ctx m} → {e₁ e₂ t : Tm m} → (d : Der Γ
   | _, _, _, _, _, .quotSoundDF _ _ _ _ _ _, hd => hd.elim
   | _, _, _, _, _, .quotLiftDF _ _ _ _ _ _ _ _, hd => hd.elim
   | _, _, _, _, _, .quotIndDF _ _ _ _ _ _, hd => hd.elim
-  | _, _, _, _, _, .sumDF l dA dB, hd =>
-    Interpretation.sumDF' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2)
-  | _, _, _, _, _, .inlDF l dA dB da, hd =>
-    Interpretation.inlDF' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2.1)
+  | _, _, _, _, _, .sumDF l hl dA dB, hd =>
+    Interpretation.sumDF' l hl (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2)
+  | _, _, _, _, _, .inlDF l hl dA dB da, hd =>
+    Interpretation.inlDF' l hl (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2.1)
       (interp da hd.2.2.2.2)
-  | _, _, _, _, _, .inrDF l dA dB db, hd =>
-    Interpretation.inrDF' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2.1)
+  | _, _, _, _, _, .inrDF l hl dA dB db, hd =>
+    Interpretation.inrDF' l hl (fragment_add2_one hd.1 hd.2.1) (interp dA hd.2.2.1) (interp dB hd.2.2.2.1)
       (interp db hd.2.2.2.2)
-  | _, _, _, _, _, .sumRecDF l l' dA dB dC dc₁ dc₂ de, hd =>
-    Interpretation.sumRecDF' l l' (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
+  | _, _, _, _, _, .sumRecDF l l' hl dA dB dC dc₁ dc₂ de, hd =>
+    Interpretation.sumRecDF' l l' hl (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
       (interp dB hd.2.2.2.2.1) (interp dC hd.2.2.2.2.2.1) (interp dc₁ hd.2.2.2.2.2.2.1)
       (interp dc₂ hd.2.2.2.2.2.2.2.1) (interp de hd.2.2.2.2.2.2.2.2)
-  | _, _, _, _, _, .iotaInl l l' dA dB dC dc₁ dc₂ da, hd =>
-    Interpretation.iotaInl' l l' (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
+  | _, _, _, _, _, .iotaInl l l' hl dA dB dC dc₁ dc₂ da, hd =>
+    Interpretation.iotaInl' l l' hl (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
       (interp dB hd.2.2.2.2.1) (interp dC hd.2.2.2.2.2.1) (interp dc₁ hd.2.2.2.2.2.2.1)
       (interp dc₂ hd.2.2.2.2.2.2.2.1) (interp da hd.2.2.2.2.2.2.2.2)
-  | _, _, _, _, _, .iotaInr l l' dA dB dC dc₁ dc₂ db, hd =>
-    Interpretation.iotaInr' l l' (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
+  | _, _, _, _, _, .iotaInr l l' hl dA dB dC dc₁ dc₂ db, hd =>
+    Interpretation.iotaInr' l l' hl (fragment_add2_one hd.1 hd.2.1) hd.2.2.1 (interp dA hd.2.2.2.1)
       (interp dB hd.2.2.2.2.1) (interp dC hd.2.2.2.2.2.1) (interp dc₁ hd.2.2.2.2.2.2.1)
       (interp dc₂ hd.2.2.2.2.2.2.2.1) (interp db hd.2.2.2.2.2.2.2.2)
-  | _, _, _, _, _, .unitDF l, hd =>
-    Interpretation.unitDF' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2)
-  | _, _, _, _, _, .starDF l, hd =>
-    Interpretation.starDF' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2)
-  | _, _, _, _, _, .unitEta l d, hd =>
-    Interpretation.unitEta' l (fragment_one_le hd.1) (fragment_add2_one hd.1 hd.2.1) (interp d hd.2.2)
+  | _, _, _, _, _, .unitDF l hl, hd =>
+    Interpretation.unitDF' l hl (fragment_add2_one hd.1 hd.2)
+  | _, _, _, _, _, .starDF l hl, hd =>
+    Interpretation.starDF' l hl (fragment_add2_one hd.1 hd.2)
+  | _, _, _, _, _, .unitEta l hl d, hd =>
+    Interpretation.unitEta' l hl (fragment_add2_one hd.1 hd.2.1) (interp d hd.2.2)
   | _, _, _, _, _, .appAnn l₁ l₂ dA dB d, hd =>
     Interpretation.appAnn (interp dA hd.2.2.1) (interp dB hd.2.2.2.1) (interp d hd.2.2.2.2)
   | _, _, _, _, _, .sumRecAnn _ _ dA dB d, hd =>

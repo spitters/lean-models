@@ -45,7 +45,7 @@ variable (P)
 /-- The quotient type former on families. -/
 def quotTy {ℓ : Nat} {Γ : Assembly.{u, w} P} (T : Ty ℓ Γ) (R : (assemblyCwF P).Ty 0 ((assemblyCwF P).ext2 Γ T)) :
     Ty (max 1 ℓ) Γ :=
-  ⟨fun γ => quotAssembly (T.1 γ) (quotRel T R γ), fun h => absurd h (by omega)⟩
+  ⟨fun γ => quotAssembly (T.1 γ) (quotRel T R γ), fun h => absurd h (Nat.ne_of_gt (Nat.le_max_left 1 ℓ))⟩
 
 /-- **Quotients** in the natural model of assemblies. -/
 def quot : (assemblyCwF P).QuotF where

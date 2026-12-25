@@ -1,4 +1,17 @@
+/-
+Copyright (c) 2026 Bas Spitters. All rights reserved.
+Released under MIT license.
+-/
+import Constructible.Arithmetic
 import Constructible.Cardinal
+import Constructible.ClosedStage.Basic
+import Constructible.ClosedStage.Chain
+import Constructible.ClosedStage.Existence
+import Constructible.ClosedStage.OrderType
+import Constructible.ClosedStage.Recursion
+import Constructible.ClosedStage.Supremum
+import Constructible.Collection.Forms
+import Constructible.Collection.Regular
 import Constructible.Coding.Codes
 import Constructible.Coding.Cons
 import Constructible.Coding.DefinablePowerSet
@@ -28,6 +41,8 @@ import Constructible.Definable
 import Constructible.Delta0
 import Constructible.Formula
 import Constructible.Function
+import Constructible.Imports
+import Constructible.Lookup
 import Constructible.Modal.BuraliForti
 import Constructible.Modal.Definable
 import Constructible.Modal.Formula
@@ -39,12 +54,14 @@ import Constructible.Modal.OrderSupremum
 import Constructible.Modal.Truth
 import Constructible.Modal.UniqueChoice
 import Constructible.Modal.Values
+import Constructible.NameMap
 import Constructible.NameOrder
 import Constructible.Names
 import Constructible.Nat
 import Constructible.Order
 import Constructible.Ordinal
 import Constructible.OrdinalCases
+import Constructible.OrdinalImports
 import Constructible.OrdinalStages
 import Constructible.Reflection
 import Constructible.Relativize
@@ -110,3 +127,10 @@ import Constructible.WellOrder.Universe.SuccessorStep
 import Constructible.WellOrder.Universe.TripleFormula
 import Constructible.WellOrder.Universe.TripleOrder
 import Constructible.ZF
+
+/-!
+# The constructible hierarchy
+
+The constructible hierarchy along a well-order, with names for its sets, condensation, the definable well-order, reflection,
+separation, replacement and power sets, also relative to a modality on propositions.
+-/

@@ -68,7 +68,7 @@ theorem branch {r₁ r₂ : A.V} (h₁ : P.D r₁) (h₂ : P.D r₂) : ∃ g, P.
 
 /-- `Bool` as a constant type of level `1`. -/
 def boolTy (Γ : Assembly.{u, w} P) : (assemblyCwF P).Ty 1 Γ :=
-  ⟨fun _ => boolAssembly P, fun h => absurd h (by omega)⟩
+  ⟨fun _ => boolAssembly P, fun h => absurd h Nat.one_ne_zero⟩
 
 /-- A constant boolean is tracked (by `K` applied to one of its realizers). -/
 theorem tracked_const_bool (Γ : Assembly.{u, w} P) (b : Bool) :

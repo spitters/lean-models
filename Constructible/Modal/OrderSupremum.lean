@@ -153,8 +153,7 @@ theorem lt_ofSmall {X : Type i} (e : X → Omega.{i})
     intro y
     refine lt_wf.induction (C := fun y => ∀ q : (ofSmall e).carrier, qval e q = y →
       mk ((ofSmall e).seg q) = y) y ?_
-    · intro y ih
-      intro q hq
+    · intro y ih q hq
       apply ext_lt
       intro z
       constructor

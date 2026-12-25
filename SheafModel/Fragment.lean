@@ -27,9 +27,9 @@ variable {K : BasePreorder.{v}}
 /-! ## The fragment -/
 
 /-- **The fragment of the core with levels below `N`**: the rules for variables, sorts, `Π`, `λ`
-and application into `Prop` (`l₂ = 0`), conversion, `β`, proof irrelevance, equality with its
-eliminator, and the natural numbers with their recursor, with every level `l` written in a rule
-satisfying `l + 2 < N`. -/
+and application into `Prop` (`l₂ = 0`), conversion, `β`, `η`, `let`, proof irrelevance, equality with its
+eliminator, the natural numbers with their recursor, and sums and unit types of level `1`, with every level `l`
+written in a rule satisfying `l + 2 < N`. -/
 def Der.InFragment (N : Nat) : {m : Nat} → {Γ : Ctx m} → {e₁ e₂ t : Tm m} → Der Γ e₁ e₂ t → Prop
   | _, _, _, _, _, .var _ l d => l + 2 < N ∧ Der.InFragment N d
   | _, _, _, _, _, .symm d => Der.InFragment N d
@@ -72,26 +72,26 @@ def Der.InFragment (N : Nat) : {m : Nat} → {Γ : Ctx m} → {e₁ e₂ t : Tm 
   | _, _, _, _, _, .quotSoundDF _ _ _ _ _ _ => False
   | _, _, _, _, _, .quotLiftDF _ _ _ _ _ _ _ _ => False
   | _, _, _, _, _, .quotIndDF _ _ _ _ _ _ => False
-  | _, _, _, _, _, .sumDF l dA dB =>
+  | _, _, _, _, _, .sumDF l _ dA dB =>
       l = 1 ∧ 1 + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB
-  | _, _, _, _, _, .inlDF l dA dB da =>
+  | _, _, _, _, _, .inlDF l _ dA dB da =>
       l = 1 ∧ 1 + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧ Der.InFragment N da
-  | _, _, _, _, _, .inrDF l dA dB db =>
+  | _, _, _, _, _, .inrDF l _ dA dB db =>
       l = 1 ∧ 1 + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧ Der.InFragment N db
-  | _, _, _, _, _, .sumRecDF l l' dA dB dC dc₁ dc₂ de =>
+  | _, _, _, _, _, .sumRecDF l l' _ dA dB dC dc₁ dc₂ de =>
       l = 1 ∧ 1 + 2 < N ∧ l' + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧
       Der.InFragment N dC ∧ Der.InFragment N dc₁ ∧ Der.InFragment N dc₂ ∧ Der.InFragment N de
-  | _, _, _, _, _, .iotaInl l l' dA dB dC dc₁ dc₂ da =>
+  | _, _, _, _, _, .iotaInl l l' _ dA dB dC dc₁ dc₂ da =>
       l = 1 ∧ 1 + 2 < N ∧ l' + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧
       Der.InFragment N dC ∧ Der.InFragment N dc₁ ∧ Der.InFragment N dc₂ ∧ Der.InFragment N da
-  | _, _, _, _, _, .iotaInr l l' dA dB dC dc₁ dc₂ db =>
+  | _, _, _, _, _, .iotaInr l l' _ dA dB dC dc₁ dc₂ db =>
       l = 1 ∧ 1 + 2 < N ∧ l' + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧
       Der.InFragment N dC ∧ Der.InFragment N dc₁ ∧ Der.InFragment N dc₂ ∧ Der.InFragment N db
-  | _, _, _, _, _, .unitDF l =>
+  | _, _, _, _, _, .unitDF l _ =>
       l = 1 ∧ 1 + 2 < N
-  | _, _, _, _, _, .starDF l =>
+  | _, _, _, _, _, .starDF l _ =>
       l = 1 ∧ 1 + 2 < N
-  | _, _, _, _, _, .unitEta l d =>
+  | _, _, _, _, _, .unitEta l _ d =>
       l = 1 ∧ 1 + 2 < N ∧ Der.InFragment N d
   | _, _, _, _, _, .appAnn l₁ l₂ dA dB d =>
       l₁ + 2 < N ∧ l₂ + 2 < N ∧ Der.InFragment N dA ∧ Der.InFragment N dB ∧ Der.InFragment N d

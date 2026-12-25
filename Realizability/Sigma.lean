@@ -21,7 +21,7 @@ universe u w
 
 variable {A : ApplicativeStructure.{u}} {P : A.PCA}
 
-theorem max1_ne_zero (n : Nat) : max 1 n ≠ 0 := by omega
+theorem max1_ne_zero (n : Nat) : max 1 n ≠ 0 := Nat.ne_of_gt (Nat.le_max_left 1 n)
 
 /-- The first components of a tracked section of a family of `Σ`s are tracked. -/
 theorem tracked_proj₁ {Γ : Assembly.{u, w} P} {X : Γ.X → Assembly.{u, w} P}

@@ -445,7 +445,7 @@ theorem stageHull_eq (δ : W) (B : L o → Prop) :
     | wit φ v _ h ih => recover em => UnivC.StageHull.wit (M := UnivC.classic em uc o) (B := B) φ v ih (by recover h)
     | stg _ n hn ih => recover em => UnivC.StageHull.stg (M := UnivC.classic em uc o) ih n (by recover hn)
   · intro h
-    letI := Truth.classical em
+    let := Truth.classical em
     induction h with
     | base hB hx => exact .base hB hx
     | wit φ v _ h ih => recover StageHull.wit (o := o) (em := em) (uc := uc) (B := B) φ v ih (by recover h)

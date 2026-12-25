@@ -169,7 +169,7 @@ theorem coll_eq (x : S) : M.coll X x = M.collF X x (fun z _ => M.coll X z) :=
 set exists. -/
 theorem coll_spec (x : S) (h : J (∃ y, ∀ t, M.mem t y ↔ J (∃ z, X z ∧ M.mem z x ∧ t = M.coll X z))) :
     ∀ t, M.mem t (M.coll X x) ↔ J (∃ z, X z ∧ M.mem z x ∧ t = M.coll X z) := by
-  letI := M.completeS
+  let := M.completeS
   have sw : ∀ t, M.CollM X x (fun z _ => M.coll X z) t ↔ J (∃ z, X z ∧ M.mem z x ∧ t = M.coll X z) :=
     fun t => J_congr ⟨fun ⟨z, hz, hX, ht⟩ => ⟨z, hX, hz, ht⟩, fun ⟨z, hX, hz, ht⟩ => ⟨z, hz, hX, ht⟩⟩
   have hc : M.CollC X x (fun z _ => M.coll X z) (M.collF X x fun z _ => M.coll X z) :=

@@ -102,7 +102,7 @@ realizability model and the theorems that a model has no universes.
 /-- info: 'Realizability.inductiveF' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Realizability.inductiveF
 
-/-- info: 'ApplicativeStructure.PCA.fixpoint' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ApplicativeStructure.PCA.fixpoint' depends on axioms: [propext] -/
 #guard_msgs in #print axioms ApplicativeStructure.PCA.fixpoint
 
 /-- info: 'Realizability.no_omegaF' depends on axioms: [propext, Quot.sound] -/
@@ -118,6 +118,9 @@ realizability model and the theorems that a model has no universes.
 
 /-- info: 'Sheaf.Ty.IsSheaf.id' does not depend on any axioms -/
 #guard_msgs in #print axioms Sheaf.Ty.IsSheaf.id
+
+/-- info: 'Sheaf.WInstances.W_not_sheaf' does not depend on any axioms -/
+#guard_msgs in #print axioms Sheaf.WInstances.W_not_sheaf
 
 /-- info: 'Sheaf.Ty.IsSheaf.sheafify' does not depend on any axioms -/
 #guard_msgs in #print axioms Sheaf.Ty.IsSheaf.sheafify
@@ -199,6 +202,56 @@ realizability model and the theorems that a model has no universes.
 /-- info: 'SheafModel.consistent_propext_dne' does not depend on any axioms -/
 #guard_msgs in #print axioms SheafModel.consistent_propext_dne
 
+/-! ## Full models: soundness, presheaves and sheaves with one to four universes -/
+
+/-- info: 'SheafModel.Full.soundness_of_le' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.Full.soundness_of_le
+
+/-- info: 'SheafModel.presheafFull' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.presheafFull
+
+/-- info: 'SheafModel.presheafFull2' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.presheafFull2
+
+/-- info: 'SheafModel.presheafFull3' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.presheafFull3
+
+/-- info: 'SheafModel.presheafFull4' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.presheafFull4
+
+/-- info: 'SheafModel.sheafFullCore' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.sheafFullCore
+
+/-- info: 'SheafModel.SheafTower.step' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.SheafTower.step
+
+/-- info: 'SheafModel.sheafModel2' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.sheafModel2
+
+/-- info: 'SheafModel.sheafModel3' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.sheafModel3
+
+/-- info: 'SheafModel.sheafModel4' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.sheafModel4
+
+/-- info: 'SheafModel.SheafTower.accRec' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.SheafTower.accRec
+
+/-- info: 'SheafModel.SheafTower.shift_iff_former' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.SheafTower.shift_iff_former
+
+/-- info: 'SheafModel.shift_triv' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.shift_triv
+
+/-- info: 'SheafModel.nnModel4_em' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.nnModel4_em
+
+/-- info: 'SheafModel.friedmanModel4_em' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.friedmanModel4_em
+
+/-- info: 'SheafModel.Full.four_lt_universes_of_false' does not depend on any axioms -/
+#guard_msgs in #print axioms SheafModel.Full.four_lt_universes_of_false
+
 /-! ## The type theory with `propext` and `choice` -/
 
 /-- info: 'Constructive.pi02_of_choice' depends on axioms: [propext, Quot.sound] -/
@@ -209,6 +262,37 @@ realizability model and the theorems that a model has no universes.
 
 /-- info: 'Constructive.consistent_propext_choice' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Constructive.consistent_propext_choice
+
+/-- info: 'TypeTheory.choice_top_not_derivable' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms TypeTheory.choice_top_not_derivable
+
+/-- info: 'Constructive.conservative_of_usable' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructive.conservative_of_usable
+
+/-! ## The type theory with `propext` and `choice`: two and three universes -/
+
+/-- info: 'Constructive.three_without_collection' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructive.three_without_collection
+
+/-- info: 'Constructive.two_without_collection' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructive.two_without_collection
+
+/-! ## Four universes and more, from Collection for sets -/
+
+/-- info: 'Constructive.pi02_of_collection_four' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructive.pi02_of_collection_four
+
+/-- info: 'Constructive.pi02_of_collection_five' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructive.pi02_of_collection_five
+
+/-- info: 'Constructible.Modal.collection_of_choice' does not depend on any axioms -/
+#guard_msgs in #print axioms Constructible.Modal.collection_of_choice
+
+/-- info: 'Constructible.Modal.invariantCollection_iff_regular' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructible.Modal.invariantCollection_iff_regular
+
+/-- info: 'Constructible.Modal.setCollection_iff_rankBound' does not depend on any axioms -/
+#guard_msgs in #print axioms Constructible.Modal.setCollection_iff_rankBound
 
 /-! ### The steps of the interpretation -/
 
@@ -281,6 +365,15 @@ realizability model and the theorems that a model has no universes.
 
 /-- info: 'Constructible.Hierarchy.L.cardSucc_le_power' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms Constructible.Hierarchy.L.cardSucc_le_power
+
+/-- info: 'Constructible.Hierarchy.L.exists_closedAt' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructible.Hierarchy.L.exists_closedAt
+
+/-- info: 'Constructible.Hierarchy.L.stages_one' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructible.Hierarchy.L.stages_one
+
+/-- info: 'Constructible.Hierarchy.L.stages_succ' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Constructible.Hierarchy.L.stages_succ
 
 /-! ## The hierarchy along the ordinals of a universe -/
 

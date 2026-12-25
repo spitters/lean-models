@@ -254,12 +254,12 @@ theorem exists_exact_of_form {v₀ v₁ v₂ v₃ v₄ v₅ v₆ : V} (h₁ : M.
   let B := φ.numBound
   let nums : List S := (List.range B).map N.numeral
   let P : List S := [A, X, N.omega] ++ nums ++ cs
-  have hnums : nums.length = B := by simp [nums]
+  have hnums : nums.length = B := (List.length_map _).trans List.length_range
   -- the positions in `s :: p :: P`
   have hNum : ∀ (s p : S) (i : Nat), i < B → (s :: p :: P)[5 + i]? = some (N.numeral i) := by
     intro s p i hi
     rw [getElem?_params s p A X N.omega nums cs i, List.getElem?_append_left (by omega)]
-    simp [nums, hi]
+    exact List.getElem?_map.trans (congrArg (Option.map N.numeral) (List.getElem?_range hi))
   have hCode : ∀ (s p : S) (r : Nat), (s :: p :: P)[5 + B + r]? = cs[r]? := by
     intro s p r
     rw [show 5 + B + r = 5 + (B + r) by omega, getElem?_params s p A X N.omega nums cs,

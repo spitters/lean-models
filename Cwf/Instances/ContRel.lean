@@ -73,6 +73,7 @@ structure RHomC (A B : RCont.{u, v}) : Type (max u v) where
   /-- They are related. -/
   rel : RelHom A.rel B.rel fst snd
 
+set_option linter.checkUnivs false in
 /-- **The category of containers with relations.** -/
 @[reducible] def relCat : Cat.{max (u + 1) (v + 1), max u v} where
   Obj := RCont.{u, v}

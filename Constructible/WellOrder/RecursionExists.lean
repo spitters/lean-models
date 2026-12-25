@@ -71,7 +71,7 @@ theorem exists_stageOrderSeq (hom_lim : ∀ l : W, o.IsLimit l → (∃ v, o.lt 
       o.IsLimit μ → o.lt v l₁ → o.lt l₁ l₂ → o.lt l₂ l₃ → o.lt l₃ l₄ → o.lt l₄ μ →
       ∃ H R : L o, IsStageOrderSeq v H ∧ ExactLt v R ∧ stageLt o μ H ∧ stageLt o μ R := by
   intro v
-  induction v using o.wf.induction with
+  induction v using wfInduction o.wf with
   | _ v ih =>
     intro l₁ l₂ l₃ l₄ μ h1 h2 h3 h4 hμ hv1 h12 h23 h34 h4μ
     obtain ⟨K, E, hom₂, hKc, hK, hE, hK4, hE4⟩ :=

@@ -525,15 +525,15 @@ theorem noBad_aux (kv : Nat)
     intro hd
     obtain ⟨_, _, _, _, hs, he⟩ := hd
     exact ⟨id, fun h => (ihs hs).1 (Bad.of_inst2 (ihe he).1 id h)⟩
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, _, _, _, _, _, h1, _, ha⟩ := hd
+    obtain ⟨_, _, _, _, _, h1, _, ha⟩ := hd
     exact ⟨id, fun h => (ih₁ h1).1 (Bad.of_inst (iha ha).1 h)⟩
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, _, _, _, _, _, _, h2, hb⟩ := hd
+    obtain ⟨_, _, _, _, _, _, h2, hb⟩ := hd
     exact ⟨id, fun h => (ih₂ h2).1 (Bad.of_inst (ihb hb).1 h)⟩
-  | unitEta l d ih => intro hd; exact ⟨(ih hd.2.2).1, id⟩
+  | unitEta l _ d ih => intro hd; exact ⟨(ih hd.2).1, id⟩
   | appAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, id⟩
   | lamAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, id⟩
   | sumRecAnn l l' dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, id⟩
@@ -651,23 +651,23 @@ theorem sort2_type : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ
     · exact absurd (instSucc_eq_sort ((ihs hs).1 e')) (subj_ne_sort3 dC hC).1
     · exact absurd ((ihe he).1 e') nofun
     · cases e'
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, _, _, hA, _, hC, h1, _, ha⟩ := hd
+    obtain ⟨_, _, hA, _, hC, h1, _, ha⟩ := hd
     refine ⟨nofun, fun e => ?_⟩
     rcases inst_eq_sort e with e' | ⟨_, e'⟩
     · exact absurd (instInl_eq_sort ((ih₁ h1).1 e')) (subj_ne_sort3 dC hC).1
     · exact absurd ((iha ha).1 e') (subj_ne_sort3 dA hA).1
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, _, _, _, hB, hC, _, h2, hb⟩ := hd
+    obtain ⟨_, _, _, hB, hC, _, h2, hb⟩ := hd
     refine ⟨nofun, fun e => ?_⟩
     rcases inst_eq_sort e with e' | ⟨_, e'⟩
     · exact absurd (instInr_eq_sort ((ih₂ h2).1 e')) (subj_ne_sort3 dC hC).1
     · exact absurd ((ihb hb).1 e') (subj_ne_sort3 dB hB).1
-  | unitEta l d ih =>
+  | unitEta l _ d ih =>
     intro hd
-    exact ⟨fun e => absurd ((ih hd.2.2).1 e) nofun, nofun⟩
+    exact ⟨fun e => absurd ((ih hd.2).1 e) nofun, nofun⟩
   | appAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, nofun⟩
   | lamAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, nofun⟩
   | sumRecAnn l l' dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, nofun⟩
@@ -805,18 +805,18 @@ theorem type_ok : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e�
   | iotaSucc l dC dz ds de ihC ihz ihs ihe =>
     intro hd
     exact fun h => (subj_ok dC hd.2.2.1).1 (Bad.of_inst id h)
-  | sumDF l dA dB ihA ihB => intro hd; exact fun h => lt5 hd.2.1 (Nat.le_trans (by decide) h)
-  | sumRecDF l l' dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
+  | sumDF l _ dA dB ihA ihB => intro hd; exact fun h => lt5 hd.1 (Nat.le_trans (by decide) h)
+  | sumRecDF l l' _ dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
     intro hd
-    obtain ⟨_, _, _, _, _, hC, _, _, he⟩ := hd
+    obtain ⟨_, _, _, _, hC, _, _, he⟩ := hd
     exact fun h => (subj_ok dC hC).1 (Bad.of_inst (subj_ok de he).1 h)
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    exact fun h => (subj_ok dC hd.2.2.2.2.2.1).1 (Bad.of_inst id h)
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+    exact fun h => (subj_ok dC hd.2.2.2.2.1).1 (Bad.of_inst id h)
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    exact fun h => (subj_ok dC hd.2.2.2.2.2.1).1 (Bad.of_inst id h)
-  | unitDF l => intro hd; exact fun h => lt5 hd.2 (Nat.le_trans (by decide) h)
+    exact fun h => (subj_ok dC hd.2.2.2.2.1).1 (Bad.of_inst id h)
+  | unitDF l _ => intro hd; exact fun h => lt5 hd (Nat.le_trans (by decide) h)
   | appAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ih hd.2.2.2.2
   | lamAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ih hd.2.2.2.2
   | sumRecAnn l l' dA dB d ihA ihB ih => intro hd; exact ih hd.2.2.2.2
@@ -878,21 +878,21 @@ theorem var_type_ok : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der �
     · exact fun hbad => (ihs hs).1 _ e' (Bad.to_wk (Bad.to_wk hbad))
     · exact (ihe he).1 j e'
     · cases e'
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, _, _, _, _, _, h1, _, ha⟩ := hd
+    obtain ⟨_, _, _, _, _, h1, _, ha⟩ := hd
     refine ⟨(fun _ h => nomatch h), fun j e => ?_⟩
     rcases inst_eq_var e with e' | ⟨_, e'⟩
     · exact fun hbad => (ih₁ h1).1 _ e' (Bad.to_wk hbad)
     · exact (iha ha).1 j e'
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, _, _, _, _, _, _, h2, hb⟩ := hd
+    obtain ⟨_, _, _, _, _, _, h2, hb⟩ := hd
     refine ⟨(fun _ h => nomatch h), fun j e => ?_⟩
     rcases inst_eq_var e with e' | ⟨_, e'⟩
     · exact fun hbad => (ih₂ h2).1 _ e' (Bad.to_wk hbad)
     · exact (ihb hb).1 j e'
-  | unitEta l d ih => intro hd; exact ⟨(ih hd.2.2).1, (fun _ h => nomatch h)⟩
+  | unitEta l _ d ih => intro hd; exact ⟨(ih hd.2).1, (fun _ h => nomatch h)⟩
   | appAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, (fun _ h => nomatch h)⟩
   | lamAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, (fun _ h => nomatch h)⟩
   | sumRecAnn l l' dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, (fun _ h => nomatch h)⟩
@@ -950,10 +950,10 @@ theorem l2_type : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e�
   | quotDF l dA dr ihA ihr =>
     intro _
     exact ⟨fun (h : l = 2) => by rw [h], fun (h : l = 2) => by rw [h]⟩
-  | sumDF l dA dB ihA ihB =>
+  | sumDF l _ dA dB ihA ihB =>
     intro _
     exact ⟨fun (h : l = 2) => by rw [h], fun (h : l = 2) => by rw [h]⟩
-  | unitDF l =>
+  | unitDF l _ =>
     intro _
     exact ⟨fun (h : l = 2) => by rw [h], fun (h : l = 2) => by rw [h]⟩
   | defeqDF l dt d iht ih =>
@@ -1017,23 +1017,23 @@ theorem l2_type : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ e�
     · exact absurd (instSucc_eq_sort ((ihs hs).1 h')) (not_s2 dC hC (sort_ne3 hl)).1
     · cases (ihe he).1 h'
     · exact False.elim h'
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd
-    obtain ⟨_, hl, hl', hA, _, hC, h1, _, ha⟩ := hd
+    obtain ⟨hl, hl', hA, _, hC, h1, _, ha⟩ := hd
     refine ⟨False.elim, fun h => ?_⟩
     rcases L2.of_inst h with h' | ⟨_, h'⟩
     · exact absurd (instInl_eq_sort ((ih₁ h1).1 h')) (not_s2 dC hC (sort_ne3 hl')).1
     · exact absurd ((iha ha).1 h') (not_s2 dA hA (sort_ne3 hl)).1
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd
-    obtain ⟨_, hl, hl', _, hB, hC, _, h2, hb⟩ := hd
+    obtain ⟨hl, hl', _, hB, hC, _, h2, hb⟩ := hd
     refine ⟨False.elim, fun h => ?_⟩
     rcases L2.of_inst h with h' | ⟨_, h'⟩
     · exact absurd (instInr_eq_sort ((ih₂ h2).1 h')) (not_s2 dC hC (sort_ne3 hl')).1
     · exact absurd ((ihb hb).1 h') (not_s2 dB hB (sort_ne3 hl)).1
-  | unitEta l d ih =>
+  | unitEta l _ d ih =>
     intro hd
-    exact ⟨(fun h => nomatch (ih hd.2.2).1 h), False.elim⟩
+    exact ⟨(fun h => nomatch (ih hd.2).1 h), False.elim⟩
   | appAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, False.elim⟩
   | lamAnn l₁ l₂ dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, False.elim⟩
   | sumRecAnn l l' dA dB d ihA ihB ih => intro hd; exact ⟨(ih hd.2.2.2.2).1, False.elim⟩
@@ -1197,24 +1197,24 @@ theorem shape_aux : ∀ {n : Nat} {Γ : Ctx n} {e₁ e₂ t : Tm n} (d : Der Γ 
   | iotaSucc l dC dz ds de ihC ihz ihs ihe =>
     intro hd ht
     exact absurd ht (inst_ne_sort (not_s2 dC hd.2.2.1 (sort_ne3 hd.2.1)).1 nofun)
-  | sumDF l dA dB ihA ihB =>
+  | sumDF l _ dA dB ihA ihB =>
     intro hd ht
     have hl : l = 2 := by injection ht
     subst hl
-    obtain ⟨a, b, c⟩ := ihA hd.2.2.1 rfl
-    obtain ⟨a', b', c'⟩ := ihB hd.2.2.2 rfl
+    obtain ⟨a, b, c⟩ := ihA hd.2.1 rfl
+    obtain ⟨a', b', c'⟩ := ihB hd.2.2 rfl
     exact ⟨⟨rfl, a, a'⟩, ⟨rfl, b, b'⟩, by rw [sh_sum, sh_sum, c, c']⟩
-  | sumRecDF l l' dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
+  | sumRecDF l l' _ dA dB dC dc₁ dc₂ de ihA ihB ihC ih₁ ih₂ ihe =>
     intro hd ht
-    obtain ⟨_, _, hl', _, _, hC, _, _, he⟩ := hd
+    obtain ⟨_, hl', _, _, hC, _, _, he⟩ := hd
     exact absurd ht (inst_ne_sort (not_s2 dC hC (sort_ne3 hl')).1 (not_s2 de he nofun).1)
-  | iotaInl l l' dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
+  | iotaInl l l' _ dA dB dC dc₁ dc₂ da ihA ihB ihC ih₁ ih₂ iha =>
     intro hd ht
-    exact absurd ht (inst_ne_sort (not_s2 dC hd.2.2.2.2.2.1 (sort_ne3 hd.2.2.1)).1 nofun)
-  | iotaInr l l' dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
+    exact absurd ht (inst_ne_sort (not_s2 dC hd.2.2.2.2.1 (sort_ne3 hd.2.1)).1 nofun)
+  | iotaInr l l' _ dA dB dC dc₁ dc₂ db ihA ihB ihC ih₁ ih₂ ihb =>
     intro hd ht
-    exact absurd ht (inst_ne_sort (not_s2 dC hd.2.2.2.2.2.1 (sort_ne3 hd.2.2.1)).1 nofun)
-  | unitDF l =>
+    exact absurd ht (inst_ne_sort (not_s2 dC hd.2.2.2.2.1 (sort_ne3 hd.2.1)).1 nofun)
+  | unitDF l _ =>
     intro _ ht
     have hl : l = 2 := by injection ht
     subst hl

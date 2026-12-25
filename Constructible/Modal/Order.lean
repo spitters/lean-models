@@ -43,7 +43,8 @@ universe u v
 a proper prefix of it are not comparable; in particular `[]` is neither below nor above any list. -/
 def Lex {α : Type v} (r : α → α → Prop) : List α → List α → Prop
   | a :: as, b :: bs => J (r a b ∨ (a = b ∧ Lex r as bs))
-  | _, _ => J False
+  | [], _ => J False
+  | _ :: _, [] => J False
 
 /-- The shortlex order: by length, then lexicographically. -/
 def SLex {α : Type v} (r : α → α → Prop) (l l' : List α) : Prop :=
@@ -93,15 +94,13 @@ theorem lex_acc (P : α → Prop) (hP : ∀ a, P a → Truth.Acc (fun x y => P x
         refine hacc (fun a => P a → ∀ t : List α, t.length = n → (∀ b ∈ t, P b) →
           Truth.Acc (fun l' l => (∀ a ∈ l', P a) ∧ l'.length = l.length ∧ Lex r l' l) (a :: t))
           (fun _ => inferInstance) ?_
-        · intro a iha
-          intro hPa t ht hPt
+        · intro a iha hPa t ht hPt
           have hAt := ih t ht hPt
           revert ht hPt
           refine hAt (fun t => t.length = n → (∀ b ∈ t, P b) →
             Truth.Acc (fun l' l => (∀ a ∈ l', P a) ∧ l'.length = l.length ∧ Lex r l' l) (a :: t))
             (fun _ => inferInstance) ?_
-          · intro t iht
-            intro ht hPt
+          · intro t iht ht hPt
             refine Truth.Acc.intro _ ?_
             intro l' ⟨hP', hlen, hlex⟩
             cases l' with
@@ -122,15 +121,14 @@ theorem slex_acc (P : α → Prop) (hP : ∀ a, P a → Truth.Acc (fun x y => P 
   have main : ∀ n, ∀ l : List α, l.length = n → (∀ a ∈ l, P a) →
       Truth.Acc (fun l' l => (∀ a ∈ l', P a) ∧ SLex r l' l) l := by
     intro n
-    induction n using Nat.lt_wfRel.wf.induction with
+    induction n using wfInduction Nat.lt_wfRel.wf with
     | _ n ihn =>
       intro l hl hPl
       have hA := lex_acc r P hP n l hl hPl
       revert hl hPl
       refine hA (fun l => l.length = n → (∀ a ∈ l, P a) →
         Truth.Acc (fun l' l => (∀ a ∈ l', P a) ∧ SLex r l' l) l) (fun _ => inferInstance) ?_
-      · intro l ihl
-        intro hl hPl
+      · intro l ihl hl hPl
         refine Truth.Acc.intro _ ?_
         intro l' ⟨hP', hs⟩
         jcases hs with hs | ⟨hlen, hlex⟩
@@ -224,8 +222,7 @@ theorem exists_min {α : Type v} (r : α → α → Prop)
     have : ∀ a, S a → J False := by
       intro a
       refine hwf.induction (C := fun a => S a → J False) a ?_
-      · intro a ih
-        intro hSa
+      · intro a ih hSa
         jcases em (∃ b, S b ∧ r b a) with ⟨b, hb, hba⟩ | hn
         · exact ih b hba hb
         · exact h' ⟨a, hSa, fun b hb hba => hn ⟨b, hb, hba⟩⟩
@@ -320,7 +317,8 @@ def NLt : Name W → Name W → Prop
 /-- The lexicographic order of parameter lists. -/
 def NLex : List (Name W) → List (Name W) → Prop
   | a :: as, b :: bs => J (NLt a b ∨ (a = b ∧ NLex as bs))
-  | _, _ => J False
+  | [], _ => J False
+  | _ :: _, [] => J False
 end
 
 theorem nlex_iff : ∀ ps qs : List (Name W), NLex o ps qs ↔ Lex (NLt o) ps qs := by
@@ -350,8 +348,7 @@ def RelP (x y : Name W) : Prop := WF o x ∧ NLt o x y
 theorem relP_acc : ∀ w : W, ∀ n : Name W, WF o n → n.stage = w → Truth.Acc (RelP o) n := by
   intro w
   refine o.wf.induction w ?_
-  · intro w ih
-    intro n hn hw
+  · intro w ih n hn hw
     cases n with
     | node v φ ps =>
       simp only [stage] at hw
@@ -366,14 +363,12 @@ theorem relP_acc : ∀ w : W, ∀ n : Name W, WF o n → n.stage = w → Truth.A
         intro φ hφ
         refine hφ (fun φ => ∀ ps, (∀ p ∈ ps, P p) → Truth.Acc (RelP o) (node v φ ps))
           (fun _ => inferInstance) ?_
-        · intro φ ihφ
-          intro ps hps
+        · intro φ ihφ ps hps
           have hA := slex_acc (NLt o) P hP ps hps
           revert hps
           refine hA (fun ps => (∀ p ∈ ps, P p) → Truth.Acc (RelP o) (node v φ ps))
             (fun _ => inferInstance) ?_
-          · intro ps ihps
-            intro hps
+          · intro ps ihps hps
             refine Truth.Acc.intro _ ?_
             intro m ⟨hm, hlt⟩
             cases m with
@@ -394,8 +389,7 @@ theorem nlt_wf : Truth.WF (fun a b : WName o => NLt o a.1 b.1) := by
     intro n hacc
     refine hacc (fun n => ∀ h : WF o n, Truth.Acc (fun a b : WName o => NLt o a.1 b.1) ⟨n, h⟩)
       (fun _ => inferInstance) ?_
-    · intro n ihn
-      intro h
+    · intro n ihn h
       refine Truth.Acc.intro _ ?_
       intro ⟨m, hm⟩ hlt
       exact ihn m ⟨hm, hlt⟩ hm
@@ -497,8 +491,7 @@ def ltWO : WO (U o) where
     have key : ∀ n : WName o, ∀ x, IsLeastName o x n → Truth.Acc (lt o) x := by
       intro n
       refine (Name.nlt_wf o).induction (C := fun n => ∀ x, IsLeastName o x n → Truth.Acc (lt o) x) n ?_
-      · intro n ih
-        intro x hx
+      · intro n ih x hx
         refine Truth.Acc.intro _ ?_
         intro y h
         jobtain ⟨m, n', hm, hn', hlt⟩ := h

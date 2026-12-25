@@ -28,8 +28,8 @@ variable {C : Cat.{u₁, v₁}} {D : Cat.{u₂, v₂}} {E : Cat.{u₃, v₃}}
 
 /-! ## Strict morphisms -/
 
-/-- **A strict morphism of `Model`s**: a morphism of the natural models preserving the
-formers on the nose. -/
+/-- **A strict morphism of `Model`s**: a morphism of the natural models preserving universes, `Π`, `Σ`, identity types,
+the empty type and quotients on the nose. There is no condition on booleans or on the classifier of `Ω`. -/
 structure Hom (M : Model.{u₁, v₁, w₁} C) (N : Model.{u₂, v₂, w₂} D) where
   /-- The morphism of natural models. -/
   toHom : M.toCwF.Hom N.toCwF

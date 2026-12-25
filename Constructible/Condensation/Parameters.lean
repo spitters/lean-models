@@ -114,7 +114,7 @@ theorem SatR_memAll [∀ x y : α, Closed (x = y)] [∀ x y, Closed (m x y)] (ps
     rw [ih (by omega)]
     have hj' : (ps ++ [x, S])[j]? = some (ps[j]'(by omega)) := by
       rw [List.getElem?_append_left (by omega)]
-      simp
+      exact List.getElem?_eq_getElem _
     rw [SatR_mem_at hj' hS]
     constructor
     · rintro ⟨h1, h2⟩ i hi

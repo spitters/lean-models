@@ -2,7 +2,7 @@
 Copyright (c) 2026 Bas Spitters. All rights reserved.
 Released under MIT license.
 -/
-
+import Constructible.Lookup
 
 /-!
 # Binary trees, patterns, rules, derivations
@@ -20,6 +20,8 @@ set of `U1`. The relations of the syntax are then given by one list of rules (`C
 
 namespace Constructive
 
+open Constructible
+
 /-- **Binary trees.** -/
 inductive T : Type
   | leaf : T
@@ -34,7 +36,7 @@ inductive Pat : Type
 
 /-- The instance of a pattern at the values `ts` of the variables. -/
 def Pat.inst (ts : List T) : Pat → T
-  | .var i => ts.getD i .leaf
+  | .var i => ts[i]?.getD .leaf
   | .leaf => .leaf
   | .node a b => .node (a.inst ts) (b.inst ts)
 
